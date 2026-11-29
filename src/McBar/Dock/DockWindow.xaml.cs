@@ -393,13 +393,25 @@ namespace McBar.Dock
         /// Antes el ícono solo se actualizaba al soltarle algo encima, así que a veces quedaba "vacía" estando llena.
         /// </summary>
         private bool _trashFull;
+        private bool _trashChecking;
         public void RefreshTrashIfChanged()
         {
-            bool full = SystemInfo.RecycleBinHasItems();
-            if (full == _trashFull) return;
-            _trashFull = full;
-            var t = _items.FirstOrDefault(i => i.Kind == DockItemKind.Trash && !i.Removing);
-            if (t != null) LoadIcon(t);
+            if (SystemInfo.RecycleBusy || _trashChecking) return;
+            _trashChecking = true;
+            // 1.9.61: la consulta a la papelera va fuera de la interfaz
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                bool full = false;
+                try { full = SystemInfo.RecycleBinHasItems(); } catch { }
+                _ = Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    _trashChecking = false;
+                    if (full == _trashFull) return;
+                    _trashFull = full;
+                    var t = _items.FirstOrDefault(i => i.Kind == DockItemKind.Trash && !i.Removing);
+                    if (t != null) LoadIcon(t);
+                }));
+            });
         }
 
         private void ReloadIcons()
@@ -1672,8 +1684,7 @@ namespace McBar.Dock
                     {
                         if (McDialog.Confirm("¿Vaciar la papelera?", "Los elementos se van a borrar para siempre. Esta acción no se puede deshacer.", "Vaciar", true))
                         {
-                            SystemInfo.EmptyRecycleBin();
-                            LoadIcon(item);
+                            SystemInfo.EmptyRecycleBinAsync(Dispatcher, () => { _trashFull = false; LoadIcon(item); });
                         }
                     }, SystemInfo.RecycleBinHasItems()));
                     cm.Items.Add(new Separator());

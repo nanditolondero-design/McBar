@@ -142,6 +142,8 @@ namespace McBar.Core
         public string PortableVersion { get; set; } = "";
         /// <summary>Si la interfaz se traba 20 s, McBar se reinicia solo (Core/HangWatch). 1.3.1.</summary>
         public bool RestartIfHung { get; set; } = true;
+        /// <summary>1.9.62: dibujar por software (sin la placa de video). Más lento, pero evita los errores de composición. Se aplica al reiniciar.</summary>
+        public bool SoftwareRender { get; set; } = false;
         /// <summary>Avisar cuando hay una versión nueva en GitHub (Core/UpdateCheck). 1.9.55.</summary>
         public bool CheckUpdates { get; set; } = true;
         public string LastUpdateNotified { get; set; } = "";

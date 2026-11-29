@@ -175,7 +175,10 @@ namespace McBar.Core
             bool dragging = (Win32.GetAsyncKeyState(0x01) & 0x8000) != 0;
             int reach = dragging ? (int)Math.Round(48 * sc) : 1;
             bool edge = Win32.GetCursorPos(out var p) && p.x <= m.Bounds.Left + reach && p.y >= m.Bounds.Top && p.y < m.Bounds.Bottom;
-            _strip.SetVisible(!covered || edge);
+            // 1.9.60: la franja solo aparece al llegar con el mouse al borde izquierdo (antes se mostraba siempre que la
+            // ventana no la tapaba y molestaba). Una vez abierta, se queda mientras el mouse esté sobre su zona.
+            bool inside = _strip.Shown && Win32.GetCursorPos(out var q) && q.x <= stripRight && q.y >= m.Work.Top && q.y < m.Work.Bottom;
+            _strip.SetVisible(edge || inside);
         }
     }
 }

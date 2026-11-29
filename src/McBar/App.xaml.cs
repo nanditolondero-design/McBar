@@ -59,6 +59,12 @@ namespace McBar
         {
             base.OnStartup(e);
             SettingsStore.Load();
+            // 1.9.62: dibujo por software (opcional): evita los errores de composición gráfica de algunos drivers
+            if (SettingsStore.Current.SoftwareRender)
+            {
+                try { System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly; Log.Write("Dibujo por software activado."); }
+                catch (Exception ex) { Log.Write("Dibujo por software: " + ex.Message); }
+            }
             // 1.9.54: modo seguro: arranca solo con lo básico (Dock, barra y bandeja), sin teclas globales, widgets, lupa,
             // modo noche ni íconos descargados. Se activa con --seguro, manteniendo Mayús al abrir, o tras 3 errores seguidos.
             SafeMode = e.Args.Any(a => a.Equals("--seguro", StringComparison.OrdinalIgnoreCase))
@@ -559,6 +565,7 @@ namespace McBar
                     if (_watchdogTicks % 14 == 7) TrayHost.Current?.ImportExisting(); // cada ~10 s, desfasado
                     if (_watchdogTicks % 7 == 3) TrayHost.Current?.AnnounceMissing(); // 1.9.41: cada ~5 s, re-avisa a las apps de bandeja que faltan
                     if (_watchdogTicks % 4 == 0) KeepBarsOnTop();
+                    if (_watchdogTicks % 5 == 1 && MenuBars.Count > 0) MaximizedFit.Sweep(); // 1.9.60: baja las maximizadas tapadas por la barra de arriba (~3,5 s)
                     if (_watchdogTicks % 3 == 0) foreach (var d in Docks) d.RefreshTrashIfChanged(); // 1.9.13: ícono de la Papelera (cada ~2 s)
                     // Con "apps por monitor": si una ventana se pasó a otro monitor, actualizar los Docks.
                     if (s.DockAppsPerMonitor && Docks.Count > 1 && _watchdogTicks % 3 == 0) foreach (var d in Docks) d.Resync();

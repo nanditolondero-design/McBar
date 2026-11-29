@@ -48,6 +48,8 @@ namespace McBar.Panels
             Refresh();
         }
 
+        public bool Shown => _shown;
+
         public void SetVisible(bool v)
         {
             if (v == _shown) return;

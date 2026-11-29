@@ -73,10 +73,33 @@ namespace McBar.Core
         }
 
         // ---------- Papelera ----------
+        // 1.9.61: vaciar la papelera (o consultarla mientras se vacía) puede tardar mucho: nunca en la interfaz.
+        private static volatile bool _recycleBusy;
+        private static volatile bool _recycleHas;
+        public static bool RecycleBusy => _recycleBusy;
+
         public static bool RecycleBinHasItems()
         {
+            if (_recycleBusy) return _recycleHas; // mientras se vacía, no se consulta (se quedaba esperando)
             var info = new Win32.SHQUERYRBINFO { cbSize = Marshal.SizeOf<Win32.SHQUERYRBINFO>() };
-            return Win32.SHQueryRecycleBin(null, ref info) == 0 && info.i64NumItems > 0;
+            _recycleHas = Win32.SHQueryRecycleBin(null, ref info) == 0 && info.i64NumItems > 0;
+            return _recycleHas;
+        }
+
+        /// <summary>Vacía la papelera en segundo plano; <paramref name="done"/> se llama en la interfaz al terminar.</summary>
+        public static void EmptyRecycleBinAsync(System.Windows.Threading.Dispatcher ui, Action done)
+        {
+            if (_recycleBusy) return;
+            _recycleBusy = true;
+            Taskbar.EnforceBurst(4);
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                try { Win32.SHEmptyRecycleBin(IntPtr.Zero, null, 0x1 | 0x2 | 0x4); }
+                catch (Exception ex) { Log.Write("Papelera: " + ex.Message); }
+                _recycleHas = false;
+                _recycleBusy = false;
+                _ = ui.BeginInvoke(new Action(() => { Taskbar.EnforceBurst(4); done(); }));
+            });
         }
 
         public static void EmptyRecycleBin()

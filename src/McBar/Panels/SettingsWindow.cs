@@ -1026,6 +1026,9 @@ namespace McBar.Panels
             var hang = Switch("Si McBar se traba, reiniciarlo solo (a los 20 segundos)", cur.RestartIfHung, v => cur.RestartIfHung = v); // 1.3.1
             hang.Margin = new Thickness(0, 10, 0, 0);
             sp.Children.Add(hang);
+            var soft = Switch("Dibujar sin la placa de video (más lento; probar si hay errores de memoria gráfica). Se aplica al reiniciar McBar", cur.SoftwareRender, v => cur.SoftwareRender = v);
+            soft.Margin = new Thickness(0, 8, 0, 0);
+            sp.Children.Add(soft);
             return sp;
         }
 

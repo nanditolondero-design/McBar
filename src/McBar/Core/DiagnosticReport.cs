@@ -23,7 +23,7 @@ namespace McBar.Core
             var s = SettingsStore.Current;
             Part(sb, "Ajustes", () => $"barra={s.TopBarMode}, dock={s.DockStyle}, ocultar barra de Windows={s.HideWindowsTaskbar}, " +
                 $"Dock oculto con maximizadas={s.DockHideOnMaximized}, isla oculta con maximizadas={s.IslandHideOnMaximized}, " +
-                $"bandeja propia={s.UseOwnTray}, ayudante de administrador={s.TrayAdminHelper}, reinicio si se traba={s.RestartIfHung}");
+                $"bandeja propia={s.UseOwnTray}, ayudante de administrador={s.TrayAdminHelper}, reinicio si se traba={s.RestartIfHung}, dibujo por software={s.SoftwareRender}");
             Part(sb, "Registro (últimas líneas)", () => Environment.NewLine + Tail(60));
             return sb.ToString();
         }

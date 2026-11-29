@@ -58,6 +58,81 @@ namespace McBar.Core
             }
         }
 
+        // ---- 1.9.60: red de seguridad ----
+        private static readonly Dictionary<IntPtr, int> Tries = new Dictionary<IntPtr, int>();
+        private static DateTime _lastWorkFix = DateTime.MinValue;
+
+        /// <summary>
+        /// Nuevo rectángulo para una maximizada cuyo borde de arriba quedó DEBAJO de la barra de arriba (tapada).
+        /// overhang = cuánto sobresale una maximizada del área de trabajo (borde invisible de Windows). null = bien. Pura, se prueba.
+        /// </summary>
+        public static PxRect? FitCovered(PxRect win, int wantTop, int bottomLimit, int overhang)
+        {
+            if (win.Top >= wantTop - overhang - 2) return null;
+            int top = wantTop - overhang;
+            int bottom = Math.Min(win.Bottom, bottomLimit + overhang);
+            if (bottom - top < 100) return null;
+            return new PxRect(win.Left, top, win.Right, bottom);
+        }
+
+        /// <summary>
+        /// Cada pocos segundos: si una ventana maximizada quedó metida debajo de la barra de arriba (porque el área de
+        /// trabajo no se actualizó o la app no se enteró), se la baja. Máx. 3 intentos por ventana para no pelear.
+        /// </summary>
+        public static void Sweep()
+        {
+            try
+            {
+                uint own = (uint)Environment.ProcessId;
+                var alive = new HashSet<IntPtr>();
+                foreach (var m in Monitors.All())
+                {
+                    var mb = App.MenuBars.Find(x => x.Monitor.Device == m.Device);
+                    int reserve = mb?.ReservePx ?? 0;
+                    if (reserve <= 0) continue;
+                    if (App.Fullscreen != null && App.Fullscreen.FullscreenMonitors.Contains(m.Device)) continue;
+                    // 1.9.60: si el área de trabajo perdió el lugar de la barra (el Explorador la devolvió entera), los íconos del
+                    // escritorio y las ventanas quedan debajo de la barra. Se vuelve a registrar la barra y a fijar el área
+                    // (con aviso, así el escritorio reacomoda los íconos), como mucho una vez cada 20 s.
+                    if (m.Work.Top < m.Bounds.Top + reserve - 2 && (DateTime.Now - _lastWorkFix).TotalSeconds >= 20)
+                    {
+                        _lastWorkFix = DateTime.Now;
+                        Log.Write($"El área de trabajo no reserva el lugar de la barra de arriba (arriba={m.Work.Top - m.Bounds.Top}, debe ser {reserve}): se vuelve a fijar.");
+                        mb!.OnShellRestarted();
+                        App.UpdateWorkAreas();
+                        WorkArea.Refresh();
+                    }
+                    int wantTop = Math.Max(m.Work.Top, m.Bounds.Top + reserve);
+                    Win32.EnumWindows((h, _) =>
+                    {
+                        if (!Win32.IsWindowVisible(h) || Win32.IsIconic(h) || !Win32.IsZoomed(h)) return true;
+                        if (Win32.ProcessOf(h) == own) return true;
+                        var st = Win32.GetStyle(h);
+                        if ((st & Win32.WS_CAPTION) != Win32.WS_CAPTION) return true; // pantalla completa real: no se toca
+                        var mon = Monitors.FromWindow(h);
+                        if (mon == null || mon.Device != m.Device) return true;
+                        if (!Win32.GetWindowRect(h, out var r)) return true;
+                        var rect = new PxRect(r.left, r.top, r.right, r.bottom);
+                        int overhang = Math.Max(0, m.Work.Left - r.left);
+                        if (overhang == 0) overhang = (int)Math.Round(8 * m.Scale);
+                        var fit = FitCovered(rect, wantTop, m.Work.Bottom, overhang);
+                        if (fit is PxRect f)
+                        {
+                            Tries.TryGetValue(h, out int n);
+                            if (n >= 3) return true;
+                            Tries[h] = n + 1;
+                            Win32.SetWindowPos(h, IntPtr.Zero, f.Left, f.Top, f.Width, f.Height, Win32.SWP_NOZORDER | Win32.SWP_NOACTIVATE | 0x4000);
+                            Log.Write($"Ventana maximizada tapada por la barra de arriba: se baja (0x{h.ToInt64():X}, intento {n + 1}).");
+                        }
+                        else Tries.Remove(h);
+                        return true;
+                    }, IntPtr.Zero);
+                }
+                if (Tries.Count > 50) Tries.Clear();
+            }
+            catch (Exception ex) { Log.Write("Ajuste de ventanas tapadas: " + ex.Message); }
+        }
+
         private static void Run(Dictionary<string, PxRect> before)
         {
             try

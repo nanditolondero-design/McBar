@@ -1,5 +1,16 @@
 # Cambios
 
+## 1.9.62 — 29/11/2026 (dibujo por software)
+- Nueva opción en Ajustes (Diagnóstico): "Dibujar sin la placa de video". Evita los errores de memoria de composición gráfica que dependen del driver; es más lento. Se aplica al reiniciar McBar.
+
+## 1.9.61 — 29/11/2026 (papelera)
+- Vaciar la papelera ya no traba McBar: se hace en segundo plano y, mientras dura, el Dock no la consulta (antes la interfaz se quedaba esperando a Windows).
+
+## 1.9.60 — 29/11/2026 (Stage Manager)
+- La franja del Stage Manager solo aparece al llegar con el mouse al borde izquierdo de la pantalla (antes se mostraba sola siempre que ninguna ventana la tapaba). Una vez abierta, se queda mientras el mouse esté sobre ella y se esconde al salir.
+- Barra de arriba: red de seguridad cada pocos segundos. Si una ventana maximizada quedó metida debajo de la barra, McBar la baja (hasta 3 intentos por ventana, para no pelear con la app) y lo deja anotado en el registro.
+- Barra de arriba: si el área de trabajo pierde el lugar de la barra (los íconos del escritorio quedaban detrás), McBar vuelve a registrar la barra y a fijar el área, como mucho una vez cada 20 s, y avisa en el registro.
+
 ## 1.9.59 — 29/11/2026 (ayudante de administrador)
 - El ayudante de administrador de la bandeja queda apagado: si estaba activado se apaga una sola vez y se quita su tarea programada (Windows pide permiso una vez). Se puede volver a activar en Ajustes.
 
