@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.9.71 — 29/11/2026 (fuga de recursos: los reinicios por "memoria gráfica")
+- **McBar se quedaba sin memoria gráfica y se reiniciaba solo cada tanto.** En tu registro se veía que los "identificadores" (handles) subían sin parar (de ~1500 a ~2700 en hora y media) hasta que Windows no podía más. La causa: al revisar las apps de la bandeja (cada ~5 s, por cada app) se creaba un objeto del sistema que **no se liberaba**, y se iban acumulando. Ahora se libera enseguida. Con eso el consumo deja de crecer y no debería volver a reiniciarse por esto.
+- Si aun así vuelve a pasar (puede ser el driver de video), queda el respaldo de **Preferencias → Diagnóstico → "Dibujar sin la placa de video"**.
+
+## 1.9.70 — 29/11/2026 (barra de arriba: las ventanas y los íconos se acomodan solos, como en Windows)
+- **Las ventanas maximizadas y los íconos del escritorio no se acomodaban al alto de la barra de arriba, o tardaban.** McBar ya registra la barra como "barra de escritorio" (AppBar) de Windows, que es la forma nativa (Windows reserva el lugar y reacomoda todo solo). Pero cuando el Explorador le borraba ese lugar, McBar lo re-fijaba **a mano** (un parche que el Explorador volvía a deshacer, de ahí la pelea y la tardanza). Ahora, al perderse el lugar, McBar **vuelve a afirmar la AppBar**: es Windows el que reserva de nuevo y acomoda ventanas e íconos al instante, igual que la barra de tareas. (La función ya existía desde la 1.9.63 pero había quedado sin conectar.)
+
 ## 1.9.69 — 29/11/2026 (isla: Negro y Grafito con algo de transparencia)
 - Los estilos **Negro** y **Grafito** de la isla (Preferencias → Isla dinámica → Estilo) ahora son **translúcidos** (se nota un poco lo que hay detrás) en vez de 100% opacos, tanto en la píldora como en sus menús desplegables. Quedan oscuros y legibles, pero con algo de transparencia. (El estilo **Vidrio** sigue siendo el totalmente transparente, regulable con «Transparencia del vidrio».)
 

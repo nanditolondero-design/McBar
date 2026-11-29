@@ -446,7 +446,9 @@ namespace McBar.Native
 
         private static string NameByPid(uint pid)
         {
-            try { return System.Diagnostics.Process.GetProcessById((int)pid).ProcessName + ".exe"; } catch { return ""; }
+            // 1.9.71: 'using' para liberar el objeto Process (antes quedaba vivo reteniendo un handle; como esto se
+            // llama por cada app de bandeja cada ~5 s, los handles crecían sin parar y terminaban en falta de memoria gráfica).
+            try { using var p = System.Diagnostics.Process.GetProcessById((int)pid); return p.ProcessName + ".exe"; } catch { return ""; }
         }
 
         public void AnnounceMissing()

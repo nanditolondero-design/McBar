@@ -1,5 +1,11 @@
 # Etapas
 
+## 1.9.71 (29/11/2026)
+Fuga de handles: `TrayHost.NameByPid` hacía `Process.GetProcessById(pid).ProcessName` sin liberar el `Process` (cada uno retiene un SafeProcessHandle hasta el finalizador). Como `AnnounceMissing` lo llama por cada app recordada (~17) cada ~5 s, los handles crecían de forma monótona (visto en el log: identificadores 1521→2675 en ~90 min) hasta disparar OutOfMemory en la composición (MIL) y el auto-reinicio de 1.9.47. Ahora `using var p = …`. `ExeOf` (OpenProcess+CloseHandle, cacheado), el loop de `Installer.CloseOtherInstances` (Dispose en finally) y `KnownTrayApps` (using RegistryKey) ya liberaban bien.
+
+## 1.9.70 (29/11/2026)
+Barra de arriba: usar la AppBar como mecanismo nativo para recuperar el área. `WorkArea.ReassertBar` (Action<string device>) cableada en `App.OnStartup` a `MenuBars.Find(dev)?.ForceReserve()` (que hace `TopAppBar.Resend()` + `ApplyGeometry()` → ABM_SETPOS). En `WorkArea.Verify`, cuando `topLost`, se invoca `ReassertBar(device)` antes del `Apply` manual. `MenuBarWindow.ForceReserve` existía desde 1.9.63 pero no se llamaba desde ningún lado. El Dock sigue reservando abajo por el camino manual (no es AppBar). Acotado por la lógica Fixes/pausa existente.
+
 ## 1.9.69 (29/11/2026)
 `IslandWindow.ApplyAppearance`: los estilos `graphite` y el `default` (negro) pasan de `Color.FromRgb` (opaco) a `Color.FromArgb(0xD8, …)` (~85%). La ventana ya es `AllowsTransparency` y la píldora está clip a la curva, así que el alfa respeta la forma y se compone sobre lo de atrás (igual que el estilo glass). Las capas internas (`_layers`, `_expanded`, `_activity`) ya eran transparentes.
 

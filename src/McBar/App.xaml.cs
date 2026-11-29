@@ -272,6 +272,8 @@ namespace McBar
             if (!SafeMode) LiveStatus.Start(); // 1.2.0: temporizador, cronómetro, micrófono/cámara y descargas
             if (!SafeMode) { StartPersonalization(); StartMacIcons(); } // 1.3.0 / 1.4.0
             StartWatchdog();
+            // 1.9.70: cuando se pierde el lugar de la barra de arriba, re-afirmar su AppBar (lo nativo) en vez de pelear a mano.
+            WorkArea.ReassertBar = dev => { try { MenuBars.Find(x => x.Monitor.Device == dev)?.ForceReserve(); } catch { } };
             HangWatch.Start(Dispatcher); // 1.3.1: si la interfaz se traba, lo anota y McBar se reinicia solo
             if (!SafeMode) NightShift.Start(); // 1.9.23: Modo noche
             UpdateCheck.Start(); // 1.9.55

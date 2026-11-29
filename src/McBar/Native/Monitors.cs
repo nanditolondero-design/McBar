@@ -83,6 +83,10 @@ namespace McBar.Native
         private static DateTime _pausedUntil = DateTime.MinValue;
         private static int _pauses;
         private static bool _gaveUp;
+        /// <summary>1.9.70: cuando se pierde el lugar de la barra de arriba, re-afirmar su AppBar (lo nativo: Windows
+        /// vuelve a reservar el lugar y reacomoda ventanas e íconos solo, y el tope "pega"). Lo cablea App con la barra
+        /// de cada monitor. Antes solo se re-fijaba el área a mano (band-aid que el Explorador volvía a deshacer).</summary>
+        public static Action<string>? ReassertBar;
 
         /// <summary>Calcula el área de trabajo: el monitor menos lo reservado arriba y abajo (pura, se prueba).</summary>
         public static PxRect Compute(PxRect bounds, int topPx, int bottomPx) =>
@@ -229,6 +233,10 @@ namespace McBar.Native
                 // silencio y las ventanas y los íconos del escritorio quedaban debajo de la barra) y se
                 // acomodan las maximizadas que tomaron el área equivocada.
                 bool topLost = w.Top != want.Top;
+                // 1.9.70: antes que nada, re-afirmar la AppBar de ese monitor (lo nativo). Así es WINDOWS el que
+                // vuelve a reservar el lugar, reacomoda ventanas e íconos y el tope "pega", en vez de que McBar
+                // pelee fijando el área a mano (que el Explorador vuelve a deshacer).
+                if (topLost) ReassertBar?.Invoke(m.Device);
                 Apply(want, notify: topLost);
                 McBar.Core.MaximizedFit.Schedule(new Dictionary<string, PxRect> { [m.Device] = w });
             }
