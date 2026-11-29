@@ -98,7 +98,7 @@ namespace McBar.Core
                     {
                         _lastWorkFix = DateTime.Now;
                         Log.Write($"El área de trabajo no reserva el lugar de la barra de arriba (arriba={m.Work.Top - m.Bounds.Top}, debe ser {reserve}): se vuelve a fijar.");
-                        mb!.OnShellRestarted();
+                        mb!.ForceReserve();
                         App.UpdateWorkAreas();
                         WorkArea.Refresh();
                     }

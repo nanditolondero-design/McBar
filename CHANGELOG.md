@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.9.63 — 29/11/2026 (barra de arriba)
+- Corregido: al intentar recuperar el lugar de la barra de arriba, McBar la des-registraba y Windows rechazaba volver a registrarla ("no aceptó registrarla"), con cientos de líneas en el registro. Ahora solo se vuelve a pedir el lugar sin des-registrar, se limpia cualquier registro viejo antes de registrar, y si Windows rechaza el registro se reintenta recién a los 30 s.
+
 ## 1.9.62 — 29/11/2026 (dibujo por software)
 - Nueva opción en Ajustes (Diagnóstico): "Dibujar sin la placa de video". Evita los errores de memoria de composición gráfica que dependen del driver; es más lento. Se aplica al reiniciar McBar.
 

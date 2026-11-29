@@ -87,6 +87,13 @@ namespace McBar.MenuBar
             ApplyGeometry();
         }
 
+        /// <summary>1.9.63: el área de trabajo perdió el lugar de la barra: se lo pide de nuevo a Windows.</summary>
+        public void ForceReserve()
+        {
+            _appBar?.Resend();
+            ApplyGeometry();
+        }
+
         public void Teardown()
         {
             ThemeManager.ThemeChanged -= _onTheme;

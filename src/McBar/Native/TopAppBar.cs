@@ -21,6 +21,7 @@ namespace McBar.Native
         private bool _registered;
         private Win32.RECT _last;
         private bool _sent;
+        private DateTime _failUntil = DateTime.MinValue; // 1.9.63: tras un fallo de registro no se reintenta enseguida
 
         public TopAppBar(IntPtr hwnd)
         {
@@ -37,10 +38,19 @@ namespace McBar.Native
             {
                 if (!_registered)
                 {
+                    if (DateTime.Now < _failUntil) return;
+                    // 1.9.63: ABM_NEW devuelve "falso" si la ventana YA estaba registrada. Se saca primero cualquier registro viejo.
+                    var old = Data();
+                    Win32.SHAppBarMessage(ABM_REMOVE, ref old);
                     var n = Data();
                     n.uCallbackMessage = _callback;
                     _registered = Win32.SHAppBarMessage(ABM_NEW, ref n) != UIntPtr.Zero;
-                    if (!_registered) { Log.Write("Barra de arriba: Windows no aceptó registrarla como barra de escritorio."); return; }
+                    if (!_registered)
+                    {
+                        _failUntil = DateTime.Now.AddSeconds(30);
+                        Log.Write("Barra de arriba: Windows no aceptó registrarla como barra de escritorio (se reintenta en 30 s).");
+                        return;
+                    }
                 }
                 var d = Data();
                 d.uEdge = ABE_TOP;
@@ -57,6 +67,9 @@ namespace McBar.Native
             }
             catch (Exception ex) { Log.Write("Barra de arriba (AppBar): " + ex.Message); }
         }
+
+        /// <summary>1.9.63: vuelve a pedir el lugar a Windows aunque el rectángulo sea el mismo (sin des-registrar la barra).</summary>
+        public void Resend() { _sent = false; }
 
         public void Remove()
         {
