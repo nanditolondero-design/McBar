@@ -26,6 +26,31 @@ namespace McBar.Core
         /// <summary>Última lista conocida (para que el Launchpad abra al instante la segunda vez).</summary>
         public static IReadOnlyList<CatalogApp>? Cached => _last;
 
+        private const string Prefix = "shell:AppsFolder\\";
+
+        /// <summary>Identificador de la app dentro de shell:AppsFolder (lo que se pasa a explorer.exe para abrirla).</summary>
+        public static string IdOf(CatalogApp a) => a.Target.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase) ? a.Target.Substring(Prefix.Length) : "";
+
+        /// <summary>1.9.65: busca una app instalada por nombre (igual, o que lo contenga). null si no se sabe.</summary>
+        public static CatalogApp? Find(string name)
+        {
+            var l = _last;
+            if (l == null || string.IsNullOrWhiteSpace(name) || name.Length < 3) return null;
+            return l.FirstOrDefault(a => a.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                ?? l.FirstOrDefault(a => a.Name.Contains(name, StringComparison.OrdinalIgnoreCase) || (a.Name.Length >= 4 && name.Contains(a.Name, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        /// <summary>1.9.65: la app instalada cuyo nombre aparece en alguno de esos textos (p. ej. los del aviso que no son título ni cuerpo).</summary>
+        public static CatalogApp? MatchIn(IEnumerable<string> texts)
+        {
+            var l = _last;
+            if (l == null) return null;
+            foreach (var a in l.Where(x => x.Name.Length >= 4).OrderByDescending(x => x.Name.Length))
+                foreach (var t in texts)
+                    if (t.Contains(a.Name, StringComparison.OrdinalIgnoreCase)) return a;
+            return null;
+        }
+
         public static Task<List<CatalogApp>> LoadAsync()
         {
             var tcs = new TaskCompletionSource<List<CatalogApp>>();

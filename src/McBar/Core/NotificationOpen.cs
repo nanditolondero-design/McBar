@@ -16,7 +16,13 @@ namespace McBar.Core
             {
                 var w = FindWindowOf(app);
                 if (w != null) { WindowOps.Activate(w.Hwnd); return; }
-                if (string.IsNullOrWhiteSpace(appId)) return;
+                // sin ventana visible (p. ej. WhatsApp en la bandeja): se abre con su identificador de Windows
+                if (string.IsNullOrWhiteSpace(appId))
+                {
+                    var cat = AppCatalog.Find(app);
+                    if (cat != null) appId = AppCatalog.IdOf(cat);
+                }
+                if (string.IsNullOrWhiteSpace(appId)) { Log.Write("Aviso: no se supo qué app abrir para \"" + app + "\"."); return; }
                 Task.Run(() =>
                 {
                     try { Process.Start(new ProcessStartInfo("explorer.exe", "shell:AppsFolder\\" + appId) { UseShellExecute = false }); }

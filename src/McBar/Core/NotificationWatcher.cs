@@ -48,6 +48,7 @@ namespace McBar.Core
 
         public async void Start()
         {
+            try { if (AppCatalog.Cached == null) _ = AppCatalog.LoadAsync(); } catch { } // 1.9.65: para saber qué app abrir
             try
             {
                 _listener = UserNotificationListener.Current;
@@ -137,11 +138,28 @@ namespace McBar.Core
                 var all = string.Join("|", texts);
                 if (all == _lastText) return;
                 _lastText = all;
+                string app = texts.Count > 2 ? texts[0] : "";
+                string appId = "";
+                try
+                {
+                    // 1.9.65: sin lector oficial no se sabe qué app mandó el aviso: se deduce del nombre de la app, o de otros
+                    // textos del cartelito (logo, atribución) que no son el título ni el cuerpo.
+                    if (app.Length == 0)
+                    {
+                        var extra = ReadAllNames(hwnd).Where(n => !texts.Contains(n));
+                        var hit = AppCatalog.MatchIn(extra);
+                        if (hit != null) app = hit.Name;
+                    }
+                    var cat = app.Length > 0 ? AppCatalog.Find(app) : null;
+                    if (cat != null) { appId = AppCatalog.IdOf(cat); if (app.Length < 3) app = cat.Name; }
+                }
+                catch { }
                 var ni = new NotificationInfo
                 {
-                    App = texts.Count > 2 ? texts[0] : "",
+                    App = app,
                     Title = texts.Count > 2 ? texts[1] : texts[0],
-                    Body = string.Join(" ", texts.Skip(texts.Count > 2 ? 2 : 1))
+                    Body = string.Join(" ", texts.Skip(texts.Count > 2 ? 2 : 1)),
+                    AppId = appId
                 };
                 _ = _ui.BeginInvoke(new Action(() => Notified?.Invoke(ni)));
             });
@@ -187,6 +205,20 @@ namespace McBar.Core
                     await Task.Delay(75);
                 }
             });
+        }
+
+        private static List<string> ReadAllNames(IntPtr hwnd)
+        {
+            try
+            {
+                var el = AutomationElement.FromHandle(hwnd);
+                var l = el.FindAll(TreeScope.Descendants, Condition.TrueCondition).Cast<AutomationElement>()
+                    .Select(e => e.Current.Name?.Trim() ?? "").Where(t => t.Length > 0).Distinct().Take(40).ToList();
+                var self = el.Current.Name?.Trim();
+                if (!string.IsNullOrEmpty(self)) l.Add(self);
+                return l;
+            }
+            catch { return new List<string>(); }
         }
 
         private static List<string> ReadTexts(AutomationElement el)

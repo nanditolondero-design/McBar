@@ -86,9 +86,8 @@ namespace McBar.Core
                     if ((now - _lastWorkFix).TotalSeconds < wait) return;
                     _lastWorkFix = now; WorkFixes.Enqueue(now);
                     Log.Write($"El área de trabajo no reserva el lugar de la barra de arriba (arriba={m.Work.Top - m.Bounds.Top}, debe ser {reserve}): se vuelve a fijar.");
-                    mb!.ForceReserve();
-                    App.UpdateWorkAreas();
-                    WorkArea.Refresh();
+                    // sin avisar (avisar hace que el Explorador la cambie de nuevo): se acomodan a mano las ventanas y los íconos
+                    if (WorkArea.ReapplyQuiet()) { Sweep(); DesktopIcons.FitBelowTopBar(); }
                     return;
                 }
             }

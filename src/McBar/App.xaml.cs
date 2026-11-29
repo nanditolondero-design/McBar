@@ -242,7 +242,7 @@ namespace McBar
             foreach (var secs in new[] { 3, 10 })
             {
                 var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(secs) };
-                t.Tick += (_, _) => { t.Stop(); WorkArea.Refresh(); };
+                t.Tick += (_, _) => { t.Stop(); WorkArea.Refresh(); if (MenuBars.Count > 0) DesktopIcons.FitBelowTopBar(); };
                 t.Start();
             }
             if (s.AnimateWindows) ShellHook.EnsureAnimationOn();

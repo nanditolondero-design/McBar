@@ -122,6 +122,24 @@ namespace McBar.Native
             McBar.Core.MaximizedFit.Schedule(before);
         }
 
+        /// <summary>
+        /// 1.9.65: vuelve a poner el área de trabajo SIN avisar a nadie (ni a las ventanas ni al Explorador). Avisar hacía que el
+        /// Explorador la volviera a cambiar y se armaba un ida y vuelta cada ~2 s. Devuelve true si cambió algo.
+        /// </summary>
+        public static bool ReapplyQuiet()
+        {
+            bool changed = false;
+            foreach (var m in Monitors.All())
+            {
+                if (!Desired.TryGetValue(m.Device, out var want)) continue;
+                var w = m.Work;
+                if (w.Left == want.Left && w.Top == want.Top && w.Right == want.Right && w.Bottom == want.Bottom) continue;
+                Apply(want, notify: false);
+                changed = true;
+            }
+            return changed;
+        }
+
         /// <param name="notify">
         /// true = avisar a todas las ventanas (las maximizadas se reacomodan). Las correcciones del vigilante
         /// van SIN aviso (0.4.1): así ninguna ventana se sacude y el Explorador no se entera y no vuelve a
@@ -166,6 +184,7 @@ namespace McBar.Native
                     catch { }
                     await System.Threading.Tasks.Task.Delay(1500);
                 }
+                DesktopIcons.FitBelowTopBar();
             });
         }
 

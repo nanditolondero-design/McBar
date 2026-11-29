@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.9.65 — 29/11/2026 (avisos)
+- Tocar un aviso ahora abre la app aunque no tenga ventana visible (p. ej. WhatsApp en la bandeja): sin el lector oficial de Windows, McBar busca la app por su nombre en la lista de apps instaladas (la misma del Launchpad) y la abre. Si el cartelito no trae el nombre de la app, lo deduce de otros textos del cartelito. Si no puede saber cuál es, lo anota en el registro.
+- Barra de arriba: corregido el "ida y vuelta" del registro (el área de trabajo se volvía a perder cada ~2 s). Al recuperar el lugar de la barra McBar ya no avisa a Windows (avisar hacía que el Explorador la cambiara de nuevo); acomoda a mano las ventanas y los íconos.
+- Íconos del escritorio: los que quedaban cortados debajo de la barra de arriba se bajan (opción en Ajustes, activada). El escritorio guarda la posición de cada ícono y no los reacomoda solo.
+
 ## 1.9.64 — 29/11/2026 (íconos del escritorio)
 - Los íconos del escritorio ahora se reacomodan debajo de la barra de arriba: al fijar el área de trabajo McBar le manda el aviso a mano al escritorio (Windows no lo manda si el valor ya era el mismo), dos veces y fuera de la interfaz.
 - Barra de arriba: el lugar que reserva se revisa cada ~0,7 s (antes cada pocos segundos) y se corrige enseguida si el Explorador lo borra, así las ventanas y los íconos no quedan un rato por detrás. Si el Explorador insiste, tras 6 correcciones en un minuto se espera 20 s entre una y otra.

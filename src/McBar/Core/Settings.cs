@@ -144,6 +144,8 @@ namespace McBar.Core
         public bool RestartIfHung { get; set; } = true;
         /// <summary>1.9.62: dibujar por software (sin la placa de video). Más lento, pero evita los errores de composición. Se aplica al reiniciar.</summary>
         public bool SoftwareRender { get; set; } = false;
+        /// <summary>1.9.65: bajar los íconos del escritorio que quedan debajo de la barra de arriba.</summary>
+        public bool FitDesktopIcons { get; set; } = true;
         /// <summary>Avisar cuando hay una versión nueva en GitHub (Core/UpdateCheck). 1.9.55.</summary>
         public bool CheckUpdates { get; set; } = true;
         public string LastUpdateNotified { get; set; } = "";

@@ -1029,6 +1029,9 @@ namespace McBar.Panels
             var soft = Switch("Dibujar sin la placa de video (más lento; probar si hay errores de memoria gráfica). Se aplica al reiniciar McBar", cur.SoftwareRender, v => cur.SoftwareRender = v);
             soft.Margin = new Thickness(0, 8, 0, 0);
             sp.Children.Add(soft);
+            var icons = Switch("Bajar los íconos del escritorio que quedan debajo de la barra de arriba", cur.FitDesktopIcons, v => cur.FitDesktopIcons = v);
+            icons.Margin = new Thickness(0, 8, 0, 0);
+            sp.Children.Add(icons);
             return sp;
         }
 
