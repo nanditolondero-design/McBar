@@ -1,5 +1,11 @@
 # Etapas
 
+## 1.9.69 (29/11/2026)
+`IslandWindow.ApplyAppearance`: los estilos `graphite` y el `default` (negro) pasan de `Color.FromRgb` (opaco) a `Color.FromArgb(0xD8, …)` (~85%). La ventana ya es `AllowsTransparency` y la píldora está clip a la curva, así que el alfa respeta la forma y se compone sobre lo de atrás (igual que el estilo glass). Las capas internas (`_layers`, `_expanded`, `_activity`) ya eran transparentes.
+
+## 1.9.68 (29/11/2026)
+`StageManager.UpdateStrip`: el borde izquierdo ahora pide permanencia. `_edgeSince` se setea cuando el cursor entra en la zona del borde (x ≤ Bounds.Left+reach) y se resetea al salir; `edge = atEdge && (dragging || now-_edgeSince ≥ EdgeDwellMs(450))`. Arrastrando (botón izq. apretado) sigue inmediato con reach=48px. Elimina la apertura accidental al pasar hacia un ícono de la izquierda.
+
 ## 1.9.67 (29/11/2026)
 Cuelgues. (1) Papelera: el menú contextual usaba `SystemInfo.RecycleBinHasItems()` (SHQueryRecycleBin) síncrono en la interfaz para el estado "habilitado" → ahora `_trashFull` cacheado; `LoadIcon(Trash)` ya no consulta síncrono (usa el ícono del shell + `RefreshTrashIfChanged` en segundo plano). `EmptyRecycleBinAsync` pasa de `Task.Run` (pool MTA) a un `Thread` con `ApartmentState.STA` (SHEmptyRecycleBin es shell/STA). (2) `HangWatch.Step`/`Mark()`: miga de pan que `Describe()` agrega al informe de cuelgue; el vigilante marca cada sub-paso y lo limpia en `finally`; `SettingsWindow.Header()` marca cada sección y el constructor limpia tras `Build()`. de McBar
 

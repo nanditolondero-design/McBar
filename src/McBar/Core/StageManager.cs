@@ -37,6 +37,10 @@ namespace McBar.Core
         private static bool _hooked;
         private static DispatcherTimer? _timer;
         private static StageStrip? _strip;
+        // 1.9.68: el mouse tiene que quedarse un momento en el borde antes de desplegar la franja (así no se abre sola
+        // al pasar buscando un ícono pegado a la izquierda). Arrastrando un archivo, se despliega al toque.
+        private static DateTime _edgeSince = DateTime.MinValue;
+        private const int EdgeDwellMs = 450;
 
         /// <summary>Pone la clave adelante de la lista (sin repetir) y corta a max. Pura, se prueba.</summary>
         public static List<string> PushRecent(IEnumerable<string> list, string key, int max)
@@ -174,7 +178,12 @@ namespace McBar.Core
             // mouse se acerca al borde izquierdo (a menos de 48 px), así hay donde pasar el archivo por encima de una miniatura.
             bool dragging = (Win32.GetAsyncKeyState(0x01) & 0x8000) != 0;
             int reach = dragging ? (int)Math.Round(48 * sc) : 1;
-            bool edge = Win32.GetCursorPos(out var p) && p.x <= m.Bounds.Left + reach && p.y >= m.Bounds.Top && p.y < m.Bounds.Bottom;
+            bool atEdge = Win32.GetCursorPos(out var p) && p.x <= m.Bounds.Left + reach && p.y >= m.Bounds.Top && p.y < m.Bounds.Bottom;
+            // 1.9.68: antes se desplegaba apenas el mouse tocaba el borde (1 px) y se abría sola al ir a un ícono de la
+            // izquierda. Ahora hay que QUEDARSE en el borde un momento (EdgeDwellMs). Arrastrando un archivo, al toque.
+            if (atEdge) { if (_edgeSince == DateTime.MinValue) _edgeSince = DateTime.Now; }
+            else _edgeSince = DateTime.MinValue;
+            bool edge = atEdge && (dragging || (DateTime.Now - _edgeSince).TotalMilliseconds >= EdgeDwellMs);
             // 1.9.60: la franja solo aparece al llegar con el mouse al borde izquierdo (antes se mostraba siempre que la
             // ventana no la tapaba y molestaba). Una vez abierta, se queda mientras el mouse esté sobre su zona.
             bool inside = _strip.Shown && Win32.GetCursorPos(out var q) && q.x <= stripRight && q.y >= m.Work.Top && q.y < m.Work.Bottom;

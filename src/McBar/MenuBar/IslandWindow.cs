@@ -328,9 +328,12 @@ namespace McBar.MenuBar
             // 1.4.1: manda lo elegido en Preferencias → Isla dinámica → Estilo. Antes el tema Vidrio forzaba la
             // isla de vidrio y cambiar el estilo no hacía nada (al elegir el tema Vidrio se pone "Vidrio" una vez).
             string style = s.IslandStyle;
+            // 1.9.69: Negro y Grafito con algo de transparencia (translúcidos, no 100% opacos) — pedido del usuario.
+            // La ventana ya permite transparencia y la píldora está recortada a la curva, así que el alfa respeta la forma.
+            const byte SolidAlpha = 0xD8; // ~85%: se nota el fondo pero el texto sigue legible
             switch (style)
             {
-                case "graphite": bg = new SolidColorBrush(Color.FromRgb(0x2C, 0x2C, 0x30)); break;
+                case "graphite": bg = new SolidColorBrush(Color.FromArgb(SolidAlpha, 0x2C, 0x2C, 0x30)); break;
                 case "glass":
                     // 0.4.1: vidrio dibujado por McBar (el desenfoque de Windows pintaba toda la ventana:
                     // se veía un cuadrado oscuro gigante alrededor de la píldora).
@@ -346,7 +349,7 @@ namespace McBar.MenuBar
                     var a = Application.Current.TryFindResource("Mc.Accent") is SolidColorBrush ab ? ab.Color : Color.FromRgb(0x0A, 0x84, 0xFF);
                     bg = new SolidColorBrush(Color.FromRgb((byte)(a.R * 0.55), (byte)(a.G * 0.55), (byte)(a.B * 0.55)));
                     break;
-                default: bg = new SolidColorBrush(Color.FromRgb(0, 0, 0)); break;
+                default: bg = new SolidColorBrush(Color.FromArgb(SolidAlpha, 0, 0, 0)); break; // Negro, con algo de transparencia
             }
             _pill.Background = bg;
             bool glow = s.IslandGlow || style == "glass";

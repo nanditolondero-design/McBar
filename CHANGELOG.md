@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.9.69 — 29/11/2026 (isla: Negro y Grafito con algo de transparencia)
+- Los estilos **Negro** y **Grafito** de la isla (Preferencias → Isla dinámica → Estilo) ahora son **translúcidos** (se nota un poco lo que hay detrás) en vez de 100% opacos, tanto en la píldora como en sus menús desplegables. Quedan oscuros y legibles, pero con algo de transparencia. (El estilo **Vidrio** sigue siendo el totalmente transparente, regulable con «Transparencia del vidrio».)
+
+## 1.9.68 — 29/11/2026 (Stage Manager menos sensible)
+- **La franja del Stage Manager se desplegaba apenas el mouse tocaba el borde izquierdo** (bastaba 1 px), así que se abría sola al ir a un ícono o algo pegado a la izquierda. Ahora hay que **quedarse un momento** en el borde (~0,45 s) para que aparezca; si solo pasás, no se abre. Arrastrando un archivo sigue apareciendo al toque (para poder soltarlo sobre una miniatura).
+
 ## 1.9.67 — 29/11/2026 (cuelgues: papelera y Preferencias)
 - **Se colgaba al vaciar la papelera.** Dos causas, las dos arregladas:
   - Al abrir el menú de la papelera (clic derecho para vaciar) McBar consultaba la papelera (`SHQueryRecycleBin`) **en el hilo de la interfaz**; si la papelera era grande o estaba en un disco lento/red, eso tardaba segundos y colgaba todo. Ahora el menú usa el estado que ya se mantiene al día en segundo plano, y el ícono de la papelera tampoco se consulta en la interfaz.
