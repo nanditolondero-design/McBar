@@ -235,7 +235,7 @@ namespace McBar
             Hook.TaskbarCreated += OnExplorerRestarted;
             // Esperar un poco antes de revisar (el Explorador suele mandar varios avisos seguidos).
             _workAreaDebounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1500) };
-            _workAreaDebounce.Tick += (_, _) => { _workAreaDebounce!.Stop(); WorkArea.Verify(); };
+            _workAreaDebounce.Tick += (_, _) => { _workAreaDebounce!.Stop(); WorkArea.Verify(); MaximizedFit.EnsureTopReserved(); };
             Hook.WorkAreaChanged += () => { _workAreaDebounce.Stop(); _workAreaDebounce.Start(); };
             // 1.9.8: al arrancar el Explorador devuelve el monitor entero mientras esconde su barra; se vuelve a
             // poner el área avisando a todos (ventanas e íconos del escritorio) a los 3 y a los 10 segundos.
@@ -564,6 +564,7 @@ namespace McBar
                     // 1.9.32: importar de la bandeja real los íconos que no se re-registran (NVIDIA, Defender, etc.)
                     if (_watchdogTicks % 14 == 7) TrayHost.Current?.ImportExisting(); // cada ~10 s, desfasado
                     if (_watchdogTicks % 7 == 3) TrayHost.Current?.AnnounceMissing(); // 1.9.41: cada ~5 s, re-avisa a las apps de bandeja que faltan
+                    if (MenuBars.Count > 0) MaximizedFit.EnsureTopReserved(); // 1.9.64: cada ~0,7 s (solo mira el área de trabajo)
                     if (_watchdogTicks % 4 == 0) KeepBarsOnTop();
                     if (_watchdogTicks % 5 == 1 && MenuBars.Count > 0) MaximizedFit.Sweep(); // 1.9.60: baja las maximizadas tapadas por la barra de arriba (~3,5 s)
                     if (_watchdogTicks % 3 == 0) foreach (var d in Docks) d.RefreshTrashIfChanged(); // 1.9.13: ícono de la Papelera (cada ~2 s)

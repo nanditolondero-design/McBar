@@ -61,6 +61,39 @@ namespace McBar.Core
         // ---- 1.9.60: red de seguridad ----
         private static readonly Dictionary<IntPtr, int> Tries = new Dictionary<IntPtr, int>();
         private static DateTime _lastWorkFix = DateTime.MinValue;
+        private static readonly Queue<DateTime> WorkFixes = new Queue<DateTime>();
+
+        /// <summary>
+        /// 1.9.64: si el área de trabajo perdió el lugar de la barra de arriba (el Explorador la devolvió entera), los íconos del
+        /// escritorio y las ventanas quedan debajo. Se vuelve a pedir el lugar a Windows y a fijar el área (con aviso al escritorio).
+        /// Se revisa seguido (es barato) y se corrige enseguida; para no pelear con el Explorador, tras 6 correcciones en
+        /// un minuto se espera 20 s entre una y otra.
+        /// </summary>
+        public static void EnsureTopReserved()
+        {
+            try
+            {
+                foreach (var m in Monitors.All())
+                {
+                    var mb = App.MenuBars.Find(x => x.Monitor.Device == m.Device);
+                    int reserve = mb?.ReservePx ?? 0;
+                    if (reserve <= 0) continue;
+                    if (App.Fullscreen != null && App.Fullscreen.FullscreenMonitors.Contains(m.Device)) continue;
+                    if (m.Work.Top >= m.Bounds.Top + reserve - 2) continue;
+                    var now = DateTime.Now;
+                    while (WorkFixes.Count > 0 && (now - WorkFixes.Peek()).TotalSeconds > 60) WorkFixes.Dequeue();
+                    double wait = WorkFixes.Count >= 6 ? 20 : 1.5;
+                    if ((now - _lastWorkFix).TotalSeconds < wait) return;
+                    _lastWorkFix = now; WorkFixes.Enqueue(now);
+                    Log.Write($"El área de trabajo no reserva el lugar de la barra de arriba (arriba={m.Work.Top - m.Bounds.Top}, debe ser {reserve}): se vuelve a fijar.");
+                    mb!.ForceReserve();
+                    App.UpdateWorkAreas();
+                    WorkArea.Refresh();
+                    return;
+                }
+            }
+            catch (Exception ex) { Log.Write("Ajuste del área de la barra: " + ex.Message); }
+        }
 
         /// <summary>
         /// Nuevo rectángulo para una maximizada cuyo borde de arriba quedó DEBAJO de la barra de arriba (tapada).
@@ -91,17 +124,6 @@ namespace McBar.Core
                     int reserve = mb?.ReservePx ?? 0;
                     if (reserve <= 0) continue;
                     if (App.Fullscreen != null && App.Fullscreen.FullscreenMonitors.Contains(m.Device)) continue;
-                    // 1.9.60: si el área de trabajo perdió el lugar de la barra (el Explorador la devolvió entera), los íconos del
-                    // escritorio y las ventanas quedan debajo de la barra. Se vuelve a registrar la barra y a fijar el área
-                    // (con aviso, así el escritorio reacomoda los íconos), como mucho una vez cada 20 s.
-                    if (m.Work.Top < m.Bounds.Top + reserve - 2 && (DateTime.Now - _lastWorkFix).TotalSeconds >= 20)
-                    {
-                        _lastWorkFix = DateTime.Now;
-                        Log.Write($"El área de trabajo no reserva el lugar de la barra de arriba (arriba={m.Work.Top - m.Bounds.Top}, debe ser {reserve}): se vuelve a fijar.");
-                        mb!.ForceReserve();
-                        App.UpdateWorkAreas();
-                        WorkArea.Refresh();
-                    }
                     int wantTop = Math.Max(m.Work.Top, m.Bounds.Top + reserve);
                     Win32.EnumWindows((h, _) =>
                     {

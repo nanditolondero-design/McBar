@@ -131,6 +131,42 @@ namespace McBar.Native
         {
             var rc = new Win32.RECT { left = r.Left, top = r.Top, right = r.Right, bottom = r.Bottom };
             Win32.SystemParametersInfoRect(Win32.SPI_SETWORKAREA, 0, ref rc, notify ? Win32.SPIF_SENDCHANGE : 0);
+            if (notify) AnnounceToDesktop();
+        }
+
+        /// <summary>
+        /// 1.9.64: los íconos del escritorio solo se reacomodan cuando el Explorador recibe el aviso de que cambió el área de
+        /// trabajo, y Windows no lo manda si el valor ya era el mismo. Se manda a mano (a todos y al escritorio), dos veces
+        /// (la segunda un poco después, cuando el escritorio ya terminó de armarse). Fuera de la interfaz: es un envío que espera.
+        /// </summary>
+        public static void AnnounceToDesktop()
+        {
+            System.Threading.Tasks.Task.Run(async () =>
+            {
+                for (int i = 0; i < 2; i++)
+                {
+                    try
+                    {
+                        const uint SPI_SETWORKAREA = 0x002F;
+                        Win32.SendMessageTimeout(Win32.HWND_BROADCAST, Win32.WM_SETTINGCHANGE, (IntPtr)SPI_SETWORKAREA, IntPtr.Zero, Win32.SMTO_ABORTIFHUNG, 500, out _);
+                        // el escritorio: SHELLDLL_DefView dentro de Progman o de algún WorkerW
+                        Win32.EnumWindows((h, _) =>
+                        {
+                            var cls = WindowOps.GetClass(h);
+                            if (cls != "Progman" && cls != "WorkerW") return true;
+                            var view = Win32.FindWindowEx(h, IntPtr.Zero, "SHELLDLL_DefView", null);
+                            if (view == IntPtr.Zero) return true;
+                            Win32.SendMessageTimeout(view, Win32.WM_SETTINGCHANGE, (IntPtr)SPI_SETWORKAREA, IntPtr.Zero, Win32.SMTO_ABORTIFHUNG, 500, out _);
+                            var list = Win32.FindWindowEx(view, IntPtr.Zero, "SysListView32", null);
+                            if (list != IntPtr.Zero)
+                                Win32.SendMessageTimeout(list, Win32.WM_SETTINGCHANGE, (IntPtr)SPI_SETWORKAREA, IntPtr.Zero, Win32.SMTO_ABORTIFHUNG, 500, out _);
+                            return true;
+                        }, IntPtr.Zero);
+                    }
+                    catch { }
+                    await System.Threading.Tasks.Task.Delay(1500);
+                }
+            });
         }
 
         /// <summary>

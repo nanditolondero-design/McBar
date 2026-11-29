@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.9.64 — 29/11/2026 (íconos del escritorio)
+- Los íconos del escritorio ahora se reacomodan debajo de la barra de arriba: al fijar el área de trabajo McBar le manda el aviso a mano al escritorio (Windows no lo manda si el valor ya era el mismo), dos veces y fuera de la interfaz.
+- Barra de arriba: el lugar que reserva se revisa cada ~0,7 s (antes cada pocos segundos) y se corrige enseguida si el Explorador lo borra, así las ventanas y los íconos no quedan un rato por detrás. Si el Explorador insiste, tras 6 correcciones en un minuto se espera 20 s entre una y otra.
+
 ## 1.9.63 — 29/11/2026 (barra de arriba)
 - Corregido: al intentar recuperar el lugar de la barra de arriba, McBar la des-registraba y Windows rechazaba volver a registrarla ("no aceptó registrarla"), con cientos de líneas en el registro. Ahora solo se vuelve a pedir el lugar sin des-registrar, se limpia cualquier registro viejo antes de registrar, y si Windows rechaza el registro se reintenta recién a los 30 s.
 
