@@ -476,6 +476,18 @@ namespace McBar
             if (host == null) return;
             // 1.9.29: si el ayudante para apps-administrador está activado, dejamos la tubería lista desde el arranque
             // para que la copia elevada (la que lanza la tarea programada al iniciar sesión) se pueda conectar.
+            // 1.9.59: el ayudante de administrador se apaga una sola vez (se puede volver a activar en Ajustes).
+            if (!SettingsStore.Current.TrayHelperOffDone)
+            {
+                var cur = SettingsStore.Current;
+                cur.TrayHelperOffDone = true;
+                if (cur.TrayAdminHelper)
+                {
+                    cur.TrayAdminHelper = false;
+                    try { TrayHelper.Disable(); } catch { } // saca la tarea programada (pide permiso una vez)
+                }
+                SettingsStore.Save();
+            }
             if (SettingsStore.Current.TrayAdminHelper) TrayHelper.StartServer();
             host.Changed += () => TrayChanged?.Invoke();
             host.IconRectProvider = ic =>

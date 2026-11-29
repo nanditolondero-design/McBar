@@ -145,6 +145,8 @@ namespace McBar.Core
         /// <summary>Avisar cuando hay una versión nueva en GitHub (Core/UpdateCheck). 1.9.55.</summary>
         public bool CheckUpdates { get; set; } = true;
         public string LastUpdateNotified { get; set; } = "";
+        /// <summary>1.9.59: el ayudante de administrador se apagó una sola vez para todos (ya no viene activado).</summary>
+        public bool TrayHelperOffDone { get; set; } = false;
         /// <summary>La tecla Windows sola abre el Launchpad (en vez del menú Inicio). 0.6.0.</summary>
         public bool WinKeyLaunchpad { get; set; } = true;
         /// <summary>Win+S abre el buscador de McBar. 0.6.0.</summary>

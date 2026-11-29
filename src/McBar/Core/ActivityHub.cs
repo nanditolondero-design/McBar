@@ -93,7 +93,7 @@ namespace McBar.Core
                     Raised?.Invoke(new Activity
                     {
                         Kind = ActivityKind.Notification,
-                        Notification = new NotificationInfo { App = e.App, Title = e.Title, Body = e.Body, Icon = e.Icon }
+                        Notification = new NotificationInfo { App = e.App, Title = e.Title, Body = e.Body, Icon = e.Icon, AppId = e.AppId }
                     });
                 };
                 NotificationCenter.Added += _onNotification;

@@ -123,7 +123,7 @@ namespace McBar.Panels
             card.MouseLeftButtonUp += (_, e) =>
             {
                 if (e.OriginalSource is DependencyObject d && IsInsideButton(d)) return;
-                ActivateApp(n.App);
+                NotificationOpen.Activate(n.App, n.AppId);
             };
             return card;
         }
@@ -160,12 +160,6 @@ namespace McBar.Panels
                     return w;
             }
             return null;
-        }
-
-        private static void ActivateApp(string app)
-        {
-            var w = FindWindowOf(app);
-            if (w != null) WindowOps.Activate(w.Hwnd);
         }
     }
 }

@@ -84,7 +84,7 @@ namespace McBar.Core
                         fit = appWin && now.Work.Top > old.Top ? FitTop(rect, now.Work) : null;
                     }
                     if (fit is PxRect f)
-                        Win32.SetWindowPos(h, IntPtr.Zero, f.Left, f.Top, f.Width, f.Height, Win32.SWP_NOZORDER | Win32.SWP_NOACTIVATE);
+                        Win32.SetWindowPos(h, IntPtr.Zero, f.Left, f.Top, f.Width, f.Height, Win32.SWP_NOZORDER | Win32.SWP_NOACTIVATE | 0x4000 /*ASYNCWINDOWPOS: no esperar a la ventana ajena*/);
                     return true;
                 }, IntPtr.Zero);
             }

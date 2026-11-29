@@ -96,7 +96,8 @@ namespace McBar.MenuBar
 
         // capas
         private readonly Grid _compact = new Grid();
-        private readonly Grid _activity = new Grid();
+        private readonly Grid _activity = new Grid { Background = Brushes.Transparent };
+        private NotificationInfo? _activityNotif; // 1.9.58: aviso que se está mostrando (para abrir su app al tocarlo)
         private readonly StackPanel _expanded = new StackPanel();
         private readonly Grid _media = new Grid();
 
@@ -273,6 +274,16 @@ namespace McBar.MenuBar
                 else if (ActivityHub.Media?.Current != null) GoMedia();
                 else if (NotificationCenter.UnreadCount > 0) ToggleDrawer(DrawerKind.Notifications);
                 else GoExpanded();
+                e.Handled = true;
+            };
+
+            _activity.MouseLeftButtonUp += (_, e) =>
+            {
+                if (_state != State.Activity || _activityKind != ActivityKind.Notification || _activityNotif == null) return;
+                var nn = _activityNotif;
+                NotificationOpen.Activate(nn.App, nn.AppId);
+                _activityTimer.Stop();
+                GoCompact();
                 e.Handled = true;
             };
 
@@ -806,6 +817,7 @@ namespace McBar.MenuBar
                 case ActivityKind.Notification:
                     if (a.Notification == null) return;
                     var n = a.Notification;
+                    _activityNotif = n;
                     AddIcon(n.Icon != null ? RoundedImage(n.Icon, 36, 8) : Glyph("", 20, Brushes.White));
                     var sp = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) };
                     if (!string.IsNullOrWhiteSpace(n.App)) sp.Children.Add(Txt(n.App, 11, false, 0.6));

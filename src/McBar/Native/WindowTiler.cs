@@ -29,14 +29,14 @@ namespace McBar.Native
             {
                 bl = vis.left - full.left; bt = vis.top - full.top; br = full.right - vis.right; bb = full.bottom - vis.bottom;
             }
-            Win32.SetWindowPos(hwnd, IntPtr.Zero, r.X - bl, r.Y - bt, r.W + bl + br, r.H + bt + bb, 0x0004 /*NOZORDER*/ | 0x0010 /*NOACTIVATE*/);
+            Win32.SetWindowPos(hwnd, IntPtr.Zero, r.X - bl, r.Y - bt, r.W + bl + br, r.H + bt + bb, 0x0004 /*NOZORDER*/ | 0x0010 /*NOACTIVATE*/ | 0x4000);
         }
 
         public static void Restore(IntPtr hwnd)
         {
             if (!Before.TryGetValue(hwnd, out var r)) return;
             Before.Remove(hwnd);
-            Win32.SetWindowPos(hwnd, IntPtr.Zero, r.left, r.top, r.right - r.left, r.bottom - r.top, 0x0004 | 0x0010);
+            Win32.SetWindowPos(hwnd, IntPtr.Zero, r.left, r.top, r.right - r.left, r.bottom - r.top, 0x0004 | 0x0010 | 0x4000);
         }
 
         public static bool CanRestore(IntPtr hwnd) => Before.ContainsKey(hwnd);

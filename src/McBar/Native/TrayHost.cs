@@ -543,9 +543,18 @@ namespace McBar.Native
             // al frente (por eso no abría ni mostraba menú). Se baja a cero el "tiempo de bloqueo de foco" para que
             // cualquier programa pueda pasar al frente; esto sí dura hasta que el programa procesa el clic (el
             // AttachThreadInput de la 1.9.17 se desenganchaba antes, por eso no servía).
-            RelaxForegroundLock();
-            Win32.AllowSetForegroundWindow(ASFW_ANY);
-            Win32.AllowSetForegroundWindow(Win32.ProcessOf(icon.HWnd)); // para que pueda mostrar su menú al frente
+            // 1.9.57: estas llamadas hablan con el sistema y con la otra app; fuera de la interfaz para no trabarla
+            var hw = icon.HWnd;
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                try
+                {
+                    RelaxForegroundLock();
+                    Win32.AllowSetForegroundWindow(ASFW_ANY);
+                    Win32.AllowSetForegroundWindow(Win32.ProcessOf(hw));
+                }
+                catch { }
+            });
             // 1.9.15: la interfaz ya manda "abajo" al apretar y "arriba" al soltar (dos llamadas), así que acá va
             // un solo mensaje por llamada. Para los íconos nuevos (versión 4) el menú se pide con WM_CONTEXTMENU
             // y la selección con NIN_SELECT; para los viejos, con el "arriba" común.

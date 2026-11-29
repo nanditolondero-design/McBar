@@ -15,6 +15,7 @@ namespace McBar.Core
         public string Title { get; init; } = "";
         public string Body { get; init; } = "";
         public System.Windows.Media.ImageSource? Icon { get; init; }
+        public string AppId { get; init; } = "";
         public DateTime Time { get; init; }
         public bool Read { get; set; }
 
@@ -45,6 +46,7 @@ namespace McBar.Core
                 Title = n.Title,
                 Body = n.Body,
                 Icon = n.Icon,
+                AppId = n.AppId,
                 Time = when ?? DateTime.Now
             };
             Items.Insert(0, e);

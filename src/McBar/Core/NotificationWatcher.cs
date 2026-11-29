@@ -26,6 +26,8 @@ namespace McBar.Core
         public string Title { get; init; } = "";
         public string Body { get; init; } = "";
         public ImageSource? Icon { get; init; }
+        /// <summary>1.9.58: identificador de la app en Windows (para abrirla al tocar el aviso). Vacío si no se supo.</summary>
+        public string AppId { get; init; } = "";
     }
 
     internal sealed class NotificationWatcher : IDisposable
@@ -75,12 +77,14 @@ namespace McBar.Core
                 var binding = n.Notification?.Visual?.GetBinding(KnownNotificationBindings.ToastGeneric);
                 var texts = binding?.GetTextElements().Select(t => t.Text).Where(t => !string.IsNullOrWhiteSpace(t)).ToList() ?? new List<string>();
                 string app = n.AppInfo?.DisplayInfo?.DisplayName ?? "";
-                _ = PublishAsync(app, texts, n.AppInfo?.DisplayInfo);
+                string appId = n.AppInfo?.AppUserModelId ?? "";
+                if (SettingsStore.Current.HideWindowsToasts) HideToastsSoon();
+                _ = PublishAsync(app, texts, n.AppInfo?.DisplayInfo, appId);
             }
             catch (Exception ex) { Log.Write("Notificaciones: " + ex.Message); }
         }
 
-        private async Task PublishAsync(string app, List<string> texts, Windows.ApplicationModel.AppDisplayInfo? info)
+        private async Task PublishAsync(string app, List<string> texts, Windows.ApplicationModel.AppDisplayInfo? info, string appId)
         {
             ImageSource? icon = null;
             try
@@ -103,7 +107,8 @@ namespace McBar.Core
                 App = app,
                 Title = texts.Count > 0 ? texts[0] : app,
                 Body = string.Join(" ", texts.Skip(1)),
-                Icon = icon
+                Icon = icon,
+                AppId = appId
             };
             _ = _ui.BeginInvoke(new Action(() => Notified?.Invoke(ni)));
         }
@@ -124,11 +129,11 @@ namespace McBar.Core
                 var texts = new List<string>();
                 for (int attempt = 0; attempt < 9 && texts.Count == 0; attempt++)
                 {
-                    await Task.Delay(attempt == 0 ? 120 : 100);
+                    await Task.Delay(attempt == 0 ? 40 : 60);
                     try { texts = ReadTexts(AutomationElement.FromHandle(hwnd)); } catch { }
                 }
                 if (texts.Count == 0) return;
-                if (SettingsStore.Current.HideWindowsToasts) HideToast(hwnd);
+                if (SettingsStore.Current.HideWindowsToasts) KeepHidden(hwnd);
                 var all = string.Join("|", texts);
                 if (all == _lastText) return;
                 _lastText = all;
@@ -139,6 +144,48 @@ namespace McBar.Core
                     Body = string.Join(" ", texts.Skip(texts.Count > 2 ? 2 : 1))
                 };
                 _ = _ui.BeginInvoke(new Action(() => Notified?.Invoke(ni)));
+            });
+        }
+
+        /// <summary>1.9.58: Windows vuelve a mostrar el cartelito unos segundos; se lo esconde de nuevo mientras dure.</summary>
+        private static void KeepHidden(IntPtr hwnd)
+        {
+            HideToast(hwnd);
+            Task.Run(async () =>
+            {
+                for (int i = 0; i < 80; i++)
+                {
+                    await Task.Delay(75);
+                    try
+                    {
+                        if (!Native.Win32.IsWindow(hwnd)) return;
+                        if (Native.Win32.IsWindowVisible(hwnd)) HideToast(hwnd);
+                    }
+                    catch { return; }
+                }
+            });
+        }
+
+        /// <summary>1.9.58: con el lector oficial (plan A) también se esconde el cartelito de Windows.</summary>
+        private static void HideToastsSoon()
+        {
+            Task.Run(async () =>
+            {
+                for (int i = 0; i < 60; i++)
+                {
+                    try
+                    {
+                        Native.Win32.EnumWindows((h, _) =>
+                        {
+                            if (!Native.Win32.IsWindowVisible(h)) return true;
+                            if (Native.WindowOps.GetClass(h) != "Windows.UI.Core.CoreWindow") return true;
+                            if (ProcessName(h).Equals("ShellExperienceHost", StringComparison.OrdinalIgnoreCase)) HideToast(h);
+                            return true;
+                        }, IntPtr.Zero);
+                    }
+                    catch { }
+                    await Task.Delay(75);
+                }
             });
         }
 

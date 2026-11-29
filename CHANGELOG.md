@@ -1,5 +1,16 @@
 # Cambios
 
+## 1.9.59 — 29/11/2026 (ayudante de administrador)
+- El ayudante de administrador de la bandeja queda apagado: si estaba activado se apaga una sola vez y se quita su tarea programada (Windows pide permiso una vez). Se puede volver a activar en Ajustes.
+
+## 1.9.58 — 29/11/2026 (avisos)
+- Al tocar un aviso (en la isla o en el centro de notificaciones) se abre la app que lo mandó: si ya está abierta pasa al frente y si no, se inicia (p. ej. WhatsApp).
+- El cartelito de Windows ya no vuelve a aparecer unos segundos: McBar lo mantiene escondido mientras dure, también con el lector oficial de notificaciones.
+
+## 1.9.57 — 29/11/2026 (cuelgues)
+- Cuelgue tras hacer clic en un ícono de la bandeja (visto con Telegram): las llamadas al sistema que acompañan el clic (foco, permisos) ahora corren fuera de la interfaz.
+- Al acomodar ventanas ajenas (ventana maximizada, mosaico) ya no se espera a que la otra app responda: si una app está ocupada abriéndose, McBar no se queda esperando.
+
 ## 1.9.56 — 27/11/2026 (barra superior)
 - **Ventanas tapadas con la barra superior (en vez de la píldora):** McBar le pedía a Windows el mismo lugar una y otra vez; cada pedido hacía que Windows recalculara el área de trabajo y se perdiera el lugar del Dock, y McBar terminaba dándose por vencido y las ventanas quedaban debajo de la barra. Ahora el pedido se hace una sola vez mientras el rectángulo no cambie, y el vigilante insiste más antes de rendirse (4 pausas de 3 minutos en vez de 2).
 - **Tema Vidrio:** la barra superior se veía casi blanca (el tinte blanco del Dock, pensado para el Dock). Ahora usa un tinte oscuro translúcido y el texto se lee bien.
