@@ -1,0 +1,64 @@
+name: Limpiar ejecuciones y artefactos viejos
+
+# Borra las ejecuciones (runs) viejas de los workflows y los artefactos viejos.
+# Se corre a mano (Actions → "Limpiar ejecuciones y artefactos viejos" → Run workflow)
+# y también solo, todos los domingos a las 06:00 UTC.
+on:
+  workflow_dispatch:
+    inputs:
+      conservar_ejecuciones:
+        description: "Cuántas ejecuciones terminadas conservar (las más nuevas)"
+        default: "5"
+      dias_artefactos:
+        description: "Borrar artefactos con más de estos días"
+        default: "3"
+      simular:
+        description: "Solo mostrar lo que se borraría (true) o borrar de verdad (false)"
+        default: "false"
+  schedule:
+    - cron: "0 6 * * 0"
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  limpiar:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      KEEP: ${{ github.event.inputs.conservar_ejecuciones || '5' }}
+      DAYS: ${{ github.event.inputs.dias_artefactos || '3' }}
+      DRY: ${{ github.event.inputs.simular || 'false' }}
+    steps:
+      - name: Borrar ejecuciones viejas
+        shell: bash
+        run: |
+          set -u
+          echo "Se conservan las $KEEP ejecuciones terminadas más nuevas (simular=$DRY)."
+          # "fecha id" de cada ejecución terminada, de la más nueva a la más vieja; se saltean las primeras KEEP
+          gh api --paginate "repos/$REPO/actions/runs?per_page=100" \
+            --jq '.workflow_runs[] | select(.status=="completed") | "\(.created_at) \(.id)"' \
+            | sort -r | tail -n +"$((KEEP + 1))" | awk '{print $2}' > viejas.txt
+          echo "Ejecuciones a borrar: $(wc -l < viejas.txt)"
+          while read -r id; do
+            [ -z "$id" ] && continue
+            if [ "$DRY" = "true" ]; then echo "(simulación) borraría la ejecución $id"; continue; fi
+            gh api -X DELETE "repos/$REPO/actions/runs/$id" --silent && echo "Borrada la ejecución $id" || echo "No se pudo borrar $id"
+          done < viejas.txt
+
+      - name: Borrar artefactos viejos
+        shell: bash
+        run: |
+          set -u
+          limite=$(date -u -d "$DAYS days ago" +%Y-%m-%dT%H:%M:%SZ)
+          echo "Artefactos anteriores a $limite (simular=$DRY)."
+          gh api --paginate "repos/$REPO/actions/artifacts?per_page=100" \
+            --jq ".artifacts[] | select(.created_at < \"$limite\") | .id" > artefactos.txt
+          echo "Artefactos a borrar: $(wc -l < artefactos.txt)"
+          while read -r id; do
+            [ -z "$id" ] && continue
+            if [ "$DRY" = "true" ]; then echo "(simulación) borraría el artefacto $id"; continue; fi
+            gh api -X DELETE "repos/$REPO/actions/artifacts/$id" --silent && echo "Borrado el artefacto $id" || echo "No se pudo borrar $id"
+          done < artefactos.txt
