@@ -27,6 +27,11 @@ namespace McBar.Core
         public const int WarnSeconds = 5;
         public const int RestartSeconds = 20;
 
+        /// <summary>1.9.67: "miga de pan". El código marca acá qué está haciendo la interfaz en un paso delicado
+        /// (vigilante, clic de bandeja, etc.). Si se traba, el informe dice el paso exacto en vez de "tarea desconocida".</summary>
+        public static volatile string? Step;
+        public static void Mark(string? step) => Step = step;
+
         /// <summary>Qué hacer según los segundos sin respuesta: "ok", "warn" o "restart". Pura, se prueba.</summary>
         public static string Decide(double secondsWithoutAnswer, bool restartEnabled) =>
             secondsWithoutAnswer >= RestartSeconds && restartEnabled ? "restart" : secondsWithoutAnswer >= WarnSeconds ? "warn" : "ok";
@@ -55,7 +60,9 @@ namespace McBar.Core
             string name = "";
             try { name = NameProp?.GetValue(op) as string ?? ""; } catch { }
             if (name.Length == 0) name = "tarea desconocida";
-            return $"{name} (prioridad {op.Priority}, hace {Seconds(_currentSince):0.0} s)";
+            var step = Step;
+            string extra = string.IsNullOrEmpty(step) ? "" : $" — paso: {step}";
+            return $"{name} (prioridad {op.Priority}, hace {Seconds(_currentSince):0.0} s){extra}";
         }
 
         private static void Loop()

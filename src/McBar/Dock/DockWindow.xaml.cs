@@ -446,9 +446,12 @@ namespace McBar.Dock
                     if (dl != null) IconLoader.Request(dl, px, img => it.View.SetIcon(img));
                     break;
                 case DockItemKind.Trash:
-                    _trashFull = SystemInfo.RecycleBinHasItems(); // 1.9.13: queda sincronizado
+                    // 1.9.67: NO consultar la papelera acá (SHQueryRecycleBin en la interfaz la colgaba si era grande o
+                    // estaba en un disco lento). El ícono (llena/vacía) lo da el shell por su nombre; el estado para el menú
+                    // lo mantiene al día RefreshTrashIfChanged en segundo plano.
                     IconLoader.Forget(TrashParsingName);
                     IconLoader.Request(TrashParsingName, px, img => it.View.SetIcon(img));
+                    RefreshTrashIfChanged();
                     break;
                 case DockItemKind.Folder:
                 case DockItemKind.File:
@@ -1686,7 +1689,7 @@ namespace McBar.Dock
                         {
                             SystemInfo.EmptyRecycleBinAsync(Dispatcher, () => { _trashFull = false; LoadIcon(item); });
                         }
-                    }, SystemInfo.RecycleBinHasItems()));
+                    }, _trashFull)); // 1.9.67: estado cacheado; antes consultaba la papelera (SHQueryRecycleBin) en la interfaz y la colgaba si era grande o estaba en un disco lento
                     cm.Items.Add(new Separator());
                     cm.Items.Add(Mi("Quitar del Dock", () => RemoveFromDock(item, false)));
                     break;

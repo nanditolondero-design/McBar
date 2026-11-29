@@ -1,5 +1,14 @@
 # Cambios
 
+## 1.9.67 — 29/11/2026 (cuelgues: papelera y Preferencias)
+- **Se colgaba al vaciar la papelera.** Dos causas, las dos arregladas:
+  - Al abrir el menú de la papelera (clic derecho para vaciar) McBar consultaba la papelera (`SHQueryRecycleBin`) **en el hilo de la interfaz**; si la papelera era grande o estaba en un disco lento/red, eso tardaba segundos y colgaba todo. Ahora el menú usa el estado que ya se mantiene al día en segundo plano, y el ícono de la papelera tampoco se consulta en la interfaz.
+  - Vaciar (`SHEmptyRecycleBin`) corría en un hilo del *pool* (MTA); es una API del shell y necesita un hilo **STA**. Ahora corre en un hilo STA dedicado, nunca en la interfaz.
+- **Diagnóstico de cuelgues mucho más preciso.** Cuando la interfaz se traba, el informe ya no dice solo "tarea desconocida": ahora nombra el **paso exacto** (cada paso del vigilante, el armado de Preferencias sección por sección, etc.). Así, si algo todavía cuelga, el registro dice qué fue y se arregla directo.
+
+## 1.9.66 — 29/11/2026 (íconos del escritorio)
+- Íconos del escritorio: la revisión usaba el área de trabajo, que justo es lo que se pierde (arriba=0), y por eso creía que no había nada que bajar. Ahora usa lo que la barra debería reservar. Además se revisa cada ~10 s, no solo al arrancar.
+
 ## 1.9.65 — 29/11/2026 (avisos)
 - Tocar un aviso ahora abre la app aunque no tenga ventana visible (p. ej. WhatsApp en la bandeja): sin el lector oficial de Windows, McBar busca la app por su nombre en la lista de apps instaladas (la misma del Launchpad) y la abre. Si el cartelito no trae el nombre de la app, lo deduce de otros textos del cartelito. Si no puede saber cuál es, lo anota en el registro.
 - Barra de arriba: corregido el "ida y vuelta" del registro (el área de trabajo se volvía a perder cada ~2 s). Al recuperar el lugar de la barra McBar ya no avisa a Windows (avisar hacía que el Explorador la cambiara de nuevo); acomoda a mano las ventanas y los íconos.

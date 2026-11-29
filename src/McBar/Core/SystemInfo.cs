@@ -92,14 +92,19 @@ namespace McBar.Core
             if (_recycleBusy) return;
             _recycleBusy = true;
             Taskbar.EnforceBurst(4);
-            System.Threading.Tasks.Task.Run(() =>
+            // 1.9.67: SHEmptyRecycleBin es una API del shell y necesita un hilo STA (en un hilo del pool, que es MTA,
+            // el shell marshalea entre apartamentos y se puede trabar). Hilo dedicado STA, nunca la interfaz.
+            var t = new System.Threading.Thread(() =>
             {
-                try { Win32.SHEmptyRecycleBin(IntPtr.Zero, null, 0x1 | 0x2 | 0x4); }
+                try { Win32.SHEmptyRecycleBin(IntPtr.Zero, null, 0x1 | 0x2 | 0x4 /* sin confirmación, sin barra de progreso, sin sonido */); }
                 catch (Exception ex) { Log.Write("Papelera: " + ex.Message); }
                 _recycleHas = false;
                 _recycleBusy = false;
                 _ = ui.BeginInvoke(new Action(() => { Taskbar.EnforceBurst(4); done(); }));
-            });
+            })
+            { IsBackground = true, Name = "McBar vaciar papelera" };
+            t.SetApartmentState(System.Threading.ApartmentState.STA);
+            t.Start();
         }
 
         public static void EmptyRecycleBin()

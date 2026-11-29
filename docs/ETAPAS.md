@@ -1,4 +1,7 @@
-# Etapas de McBar
+# Etapas
+
+## 1.9.67 (29/11/2026)
+Cuelgues. (1) Papelera: el menú contextual usaba `SystemInfo.RecycleBinHasItems()` (SHQueryRecycleBin) síncrono en la interfaz para el estado "habilitado" → ahora `_trashFull` cacheado; `LoadIcon(Trash)` ya no consulta síncrono (usa el ícono del shell + `RefreshTrashIfChanged` en segundo plano). `EmptyRecycleBinAsync` pasa de `Task.Run` (pool MTA) a un `Thread` con `ApartmentState.STA` (SHEmptyRecycleBin es shell/STA). (2) `HangWatch.Step`/`Mark()`: miga de pan que `Describe()` agrega al informe de cuelgue; el vigilante marca cada sub-paso y lo limpia en `finally`; `SettingsWindow.Header()` marca cada sección y el constructor limpia tras `Build()`. de McBar
 
 ## Etapa 1 — versión 0.1 (17/11/2026) ✅ escrita, pendiente de primera compilación y prueba
 - Dock con ampliación, rebote, indicadores, etiquetas, reordenar/quitar arrastrando, soltar archivos, Descargas, Papelera, menús contextuales, ocultación automática.

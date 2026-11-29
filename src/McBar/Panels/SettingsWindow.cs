@@ -38,7 +38,9 @@ namespace McBar.Panels
             ThemeManager.ThemeChanged += OnTheme;
             Closed += (_, _) => { ThemeManager.ThemeChanged -= OnTheme; if (_apply.IsEnabled) { _apply.Stop(); SettingsStore.NotifyChanged(); } App.ScheduleTrim(); };
 
+            HangWatch.Mark("Preferencias: abriendo"); // 1.9.67
             Content = Tabbed(Build());
+            HangWatch.Mark(null);
             Loaded += (_, _) => App.KeepBelowTopBar(this); // 1.3.1: que la isla no tape la parte de arriba
 
             // 1.3.0: al cambiar de perfil o importar, se vuelve a armar con los ajustes nuevos (en la misma pestaña)
@@ -464,6 +466,7 @@ namespace McBar.Panels
 
         private static TextBlock Header(string text)
         {
+            HangWatch.Mark("Preferencias: " + text); // 1.9.67: si el armado cuelga, el informe dice en qué sección
             var t = new TextBlock { Text = text, FontSize = 13, FontWeight = FontWeights.SemiBold, Margin = new Thickness(4, 16, 0, 6), Tag = "header" };
             t.SetResourceReference(TextBlock.ForegroundProperty, "Mc.TextDim");
             return t;

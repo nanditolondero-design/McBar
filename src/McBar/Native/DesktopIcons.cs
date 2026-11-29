@@ -83,10 +83,15 @@ namespace McBar.Native
                 for (int k = 0; k < monitors.Count; k++)
                 {
                     var work = monitors[k].Work;
+                    // el área de trabajo puede estar perdida (arriba=0): se usa lo que la barra debería reservar
+                    var dev = monitors[k].Device;
+                    int reserve = Math.Max(App.MenuBars.Find(x => x.Monitor.Device == dev)?.ReservePx ?? 0,
+                                           App.Islands.Find(x => x.Monitor.Device == dev)?.ReservePx ?? 0);
+                    int topLimit = Math.Max(work.Top, monitors[k].Bounds.Top + reserve);
                     int minScreenY = int.MaxValue;
                     foreach (var it in items) if (it.mon == k) minScreenY = Math.Min(minScreenY, wr.top + it.y);
-                    if (minScreenY == int.MaxValue || minScreenY >= work.Top) continue;
-                    int delta = work.Top - minScreenY;
+                    if (minScreenY == int.MaxValue || minScreenY >= topLimit) continue;
+                    int delta = topLimit - minScreenY;
                     int moved = 0;
                     foreach (var it in items)
                     {

@@ -557,21 +557,24 @@ namespace McBar
                 try
                 {
                     var s = SettingsStore.Current;
-                    if (s.HideWindowsTaskbar) Taskbar.Enforce();
-                    TrayHost.Current?.EnsureFirst();
-                    if (_watchdogTicks % 2 == 0) Fullscreen?.Check(); // 1.9.49: el cambio de foco ya lo dispara; esto es solo una red de seguridad (cada ~1,4 s)
-                    if (++_watchdogTicks % 14 == 0) WorkArea.Verify(); // cada ~10 s
+                    // 1.9.67: cada paso deja su "miga de pan"; si la interfaz se traba en uno, el informe lo nombra.
+                    if (s.HideWindowsTaskbar) { HangWatch.Mark("Taskbar.Enforce"); Taskbar.Enforce(); }
+                    HangWatch.Mark("TrayHost.EnsureFirst"); TrayHost.Current?.EnsureFirst();
+                    if (_watchdogTicks % 2 == 0) { HangWatch.Mark("Fullscreen.Check"); Fullscreen?.Check(); } // 1.9.49: red de seguridad (~1,4 s)
+                    if (++_watchdogTicks % 14 == 0) { HangWatch.Mark("WorkArea.Verify"); WorkArea.Verify(); } // cada ~10 s
                     // 1.9.32: importar de la bandeja real los íconos que no se re-registran (NVIDIA, Defender, etc.)
-                    if (_watchdogTicks % 14 == 7) TrayHost.Current?.ImportExisting(); // cada ~10 s, desfasado
-                    if (_watchdogTicks % 7 == 3) TrayHost.Current?.AnnounceMissing(); // 1.9.41: cada ~5 s, re-avisa a las apps de bandeja que faltan
-                    if (MenuBars.Count > 0) MaximizedFit.EnsureTopReserved(); // 1.9.64: cada ~0,7 s (solo mira el área de trabajo)
-                    if (_watchdogTicks % 4 == 0) KeepBarsOnTop();
-                    if (_watchdogTicks % 5 == 1 && MenuBars.Count > 0) MaximizedFit.Sweep(); // 1.9.60: baja las maximizadas tapadas por la barra de arriba (~3,5 s)
-                    if (_watchdogTicks % 3 == 0) foreach (var d in Docks) d.RefreshTrashIfChanged(); // 1.9.13: ícono de la Papelera (cada ~2 s)
+                    if (_watchdogTicks % 14 == 7) { HangWatch.Mark("Tray.ImportExisting"); TrayHost.Current?.ImportExisting(); } // cada ~10 s, desfasado
+                    if (_watchdogTicks % 7 == 3) { HangWatch.Mark("Tray.AnnounceMissing"); TrayHost.Current?.AnnounceMissing(); } // ~5 s
+                    if (MenuBars.Count > 0) { HangWatch.Mark("MaximizedFit.EnsureTopReserved"); MaximizedFit.EnsureTopReserved(); } // ~0,7 s
+                    if (_watchdogTicks % 4 == 0) { HangWatch.Mark("KeepBarsOnTop"); KeepBarsOnTop(); }
+                    if (_watchdogTicks % 14 == 9 && MenuBars.Count > 0) { HangWatch.Mark("DesktopIcons.FitBelowTopBar"); DesktopIcons.FitBelowTopBar(); } // ~10 s
+                    if (_watchdogTicks % 5 == 1 && MenuBars.Count > 0) { HangWatch.Mark("MaximizedFit.Sweep"); MaximizedFit.Sweep(); } // ~3,5 s
+                    if (_watchdogTicks % 3 == 0) { HangWatch.Mark("RefreshTrashIfChanged"); foreach (var d in Docks) d.RefreshTrashIfChanged(); } // ~2 s
                     // Con "apps por monitor": si una ventana se pasó a otro monitor, actualizar los Docks.
-                    if (s.DockAppsPerMonitor && Docks.Count > 1 && _watchdogTicks % 3 == 0) foreach (var d in Docks) d.Resync();
+                    if (s.DockAppsPerMonitor && Docks.Count > 1 && _watchdogTicks % 3 == 0) { HangWatch.Mark("Dock.Resync"); foreach (var d in Docks) d.Resync(); }
                 }
                 catch (Exception ex) { Log.Write("Vigilante: " + ex.Message); }
+                finally { HangWatch.Mark(null); }
             };
             _watchdog.Start();
         }
