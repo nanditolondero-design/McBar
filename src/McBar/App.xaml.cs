@@ -211,6 +211,7 @@ namespace McBar
             }
 
             ThemeManager.Start();
+            StartGlassReactive(); // 1.9.87
             Tracker = new WindowTracker();
             Fullscreen = new FullscreenWatcher();
             Fullscreen.Changed += ApplyFullscreen;
@@ -330,6 +331,28 @@ namespace McBar
         /// <summary>Crea (o vuelve a crear) una barra de menú y un Dock por monitor, según los ajustes.</summary>
         /// <summary>1.9.74: fuerza reconstruir barras/isla/Dock/gotas (por ejemplo al prender/apagar el modo gota).</summary>
         public static void RebuildLayout() { _lastLayoutKey = ""; BuildMonitors(); }
+
+        // 1.9.87: vidrio reactivo. Mide la franja justo debajo del área de trabajo (donde está el fondo de la barra).
+        private static McBar.Native.GlassSampler? _glassSampler;
+
+        private static void StartGlassReactive()
+        {
+            if (!SettingsStore.Current.GlassReactive) return;
+            _glassSampler?.Dispose();
+            _glassSampler = new McBar.Native.GlassSampler(GlassRegion);
+            _glassSampler.Changed += light => ThemeManager.SetGlassLight(!light);
+            _glassSampler.Start();
+        }
+
+        /// <summary>Franja de 32 px debajo del área de trabajo del monitor principal. Null si el tema no es Vidrio (no se captura nada).</summary>
+        private static Win32.RECT? GlassRegion()
+        {
+            if (!ThemeManager.IsGlass) return null;
+            var m = Monitors.All().FirstOrDefault(x => x.Primary);
+            if (m == null) return null;
+            var w = m.Work;
+            return new Win32.RECT { left = w.Left, top = w.Top, right = w.Right, bottom = Math.Min(w.Bottom, w.Top + 32) };
+        }
 
         private static void BuildMonitors()
         {
@@ -1221,7 +1244,8 @@ namespace McBar
             if (_cleanedUp) return;
             _cleanedUp = true;
             _watchdog?.Stop();
-            McBarTrayIcon.Stop(); // 1.9.81
+            McBarTrayIcon.Stop();
+            _glassSampler?.Dispose(); // 1.9.87 // 1.9.81
             HangWatch.Stop();
             _health?.Stop();
             HotCorners.Stop();

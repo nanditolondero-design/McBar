@@ -283,6 +283,9 @@ namespace McBar.Core
 
         // Widgets
         public string WeatherCity { get; set; } = "Buenos Aires";
+
+        /// <summary>1.9.87: el tema Vidrio cambia a tinte claro sobre fondos claros. Solo afecta al tema Vidrio. Sin pantalla de opciones todavía.</summary>
+        public bool GlassReactive { get; set; } = true;
         public double? WeatherLat { get; set; }
         public double? WeatherLon { get; set; }
         public string? WeatherResolvedFor { get; set; }

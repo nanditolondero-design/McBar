@@ -12,6 +12,16 @@ namespace McBar.Core
         public static bool IsDark { get; private set; } = true;
         public static bool IsGlass => SettingsStore.Current.Theme == "glass";
 
+        /// <summary>1.9.87: el vidrio reactivo marca si el fondo detrás de la barra es claro (usa GlassLight.xaml).</summary>
+        public static bool GlassLight { get; private set; }
+
+        public static void SetGlassLight(bool light)
+        {
+            if (GlassLight == light) return;
+            GlassLight = light;
+            Apply();
+        }
+
         /// <summary>Se dispara después de cambiar de tema (para renovar desenfoques, etc.).</summary>
         public static event Action? ThemeChanged;
 
@@ -29,17 +39,17 @@ namespace McBar.Core
         {
             var pref = SettingsStore.Current.Theme;
             bool glass = pref == "glass";
-            bool dark = glass || pref == "dark" || (pref == "auto" && SystemInfo.WindowsIsDark());
+            bool dark = (glass && !GlassLight) || pref == "dark" || (pref == "auto" && SystemInfo.WindowsIsDark());
             IsDark = dark;
             var dict = new ResourceDictionary { Source = new Uri(dark ? "pack://application:,,,/Themes/Dark.xaml" : "pack://application:,,,/Themes/Light.xaml", UriKind.Absolute) };
             var md = Application.Current.Resources.MergedDictionaries;
             if (md.Count > 0) md[0] = dict; else md.Insert(0, dict);
             // 0.4.3: tema Vidrio = oscuro + capa de vidrio encima (al final, para que gane)
             for (int i = md.Count - 1; i >= 1; i--)
-                if (md[i].Source != null && md[i].Source.OriginalString.EndsWith("Glass.xaml", StringComparison.OrdinalIgnoreCase)) md.RemoveAt(i);
+                if (md[i].Source != null && (md[i].Source.OriginalString.EndsWith("Glass.xaml", StringComparison.OrdinalIgnoreCase) || md[i].Source.OriginalString.EndsWith("GlassLight.xaml", StringComparison.OrdinalIgnoreCase))) md.RemoveAt(i);
             if (glass)
             {
-                var g = new ResourceDictionary { Source = new Uri("pack://application:,,,/Themes/Glass.xaml", UriKind.Absolute) };
+                var g = new ResourceDictionary { Source = new Uri(GlassLight ? "pack://application:,,,/Themes/GlassLight.xaml" : "pack://application:,,,/Themes/Glass.xaml", UriKind.Absolute) };
                 ApplyGlassTransparency(g, SettingsStore.Current.GlassTransparency); // 1.6.1
                 md.Add(g);
             }

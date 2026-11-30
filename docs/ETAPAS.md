@@ -1,3 +1,21 @@
+## 1.9.89 (30/11/2026)
+**Corrección.** `PrayerTimes.Parse` comprueba que `data` sea un objeto antes de leer `timings`. El build de 1.9.88 tenía 355 pruebas que pasaban y 1 que fallaba (`Parse_RespuestaSinTimings_DevuelveVacio`).
+Versión: 1.9.89 / 1.9.89.0.
+
+## 1.9.88 (30/11/2026)
+**Vidrio reactivo (etapa 10), conectado.** `App.StartGlassReactive` crea un `GlassSampler` con la franja de 32 px debajo de `MonitorInfo.Work` del monitor principal. `GlassSampler.Changed` llama a `ThemeManager.SetGlassLight`. `ThemeManager.Apply` usa `Light.xaml` más `Themes/GlassLight.xaml` cuando `GlassLight` es verdadero, y `Dark.xaml` más `Glass.xaml` cuando es falso. El sensor no captura nada si el tema no es Vidrio. `GlassRegion` devuelve null en ese caso.
+Pendiente y no verificado: si Windows reserva el área de trabajo debajo de la barra (ver la limitación de 1.9.88 en CHANGELOG).
+No se hizo en esta versión:
+- Efecto genio para la papelera (etapa 8): no hay forma confiable de detectar el arrastre de una ventana ajena desde McBar sin probarlo en Windows, y el resultado (minimizar o cerrar) no está definido. Queda pendiente.
+- Notch con páginas (etapa 9): necesita los textos aprobados antes de mostrarse.
+- Clics en la bandeja por UI Automation (etapa 11): se dejó para más adelante, porque la versión 1.9.40 la quitó por romper el build.
+Versión: 1.9.88 / 1.9.88.0.
+
+## 1.9.87 (30/11/2026)
+**Vidrio reactivo (etapa 10), parte 1.** `Core/GlassAdaptation.cs` (pura): `Luminance` promedia BT.709 sobre píxeles BGRA (1 de cada 4) y devuelve 0..1; `Decide` aplica histéresis. `Native/GlassSampler.cs`: `DispatcherTimer` de 1,5 s que llama a `ScreenCapture.Region` sobre la zona que le pasan y dispara `Changed` solo al cambiar.
+Pendiente, con aprobación: conectar `GlassSampler` al tema Vidrio (`ThemeManager`). Hoy no se inicia en ningún lado, así que no cambia nada en pantalla. Falta decidir cómo se ve el vidrio sobre fondos claros.
+Versión: 1.9.87 / 1.9.87.0.
+
 ## 1.9.86 (30/11/2026)
 **Efecto genio (etapa 8).** `Native/GenieEffect.cs` crea una ventana superpuesta sin activación (`MakeToolNoActivate`) y dibuja en ella la miniatura de DWM (`DwmThumb`). Un `DispatcherTimer` de 16 ms mueve la ventana con `SetWindowPos` según `GenieMath.Lerp`, con `EaseOut` y `Opacity`. Mientras dura, `DWMWA_TRANSITIONS_FORCEDISABLED` apaga la animación nativa. Al final minimiza o restaura la ventana real y cierra la superposición. `WindowOps.Minimize` y `WindowOps.Activate` (restauración) lo usan.
 Limitación: no es un pliegue curvo. DWM dibuja la miniatura en un rectángulo; el efecto es de achicar y desplazar.

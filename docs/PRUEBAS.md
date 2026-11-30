@@ -589,3 +589,17 @@ Tema:
 - [ ] Ventana minimizada a mano (botón de Windows): se restaura sin efecto, como antes.
 - [ ] Ventana con miniatura que no se puede capturar (protegida, p. ej. algunos reproductores): no se cuelga; se minimiza sin efecto.
 - [ ] Pendiente: efecto genio para la papelera (no hecho).
+
+### Versión 1.9.87
+- [ ] Build de GitHub Actions: compila y pasan los tests, incluidos los de `GlassTests`.
+- [ ] Sin cambios visibles: la apariencia es la de 1.9.86.
+
+### Versión 1.9.88
+- [ ] Build de GitHub Actions: compila y pasan los tests.
+- [ ] Tema Vidrio sobre fondo de pantalla claro: al cabo de unos segundos la barra pasa a tinte claro con texto oscuro legible.
+- [ ] Fondo oscuro: vuelve al vidrio oscuro de siempre, sin parpadeo al cambiar poco el fondo.
+- [ ] Con otro tema (claro, oscuro o automático): no cambia nada y no se hace captura de pantalla.
+- [ ] Si la barra no reacciona, anotar si el área de trabajo queda debajo de la barra (limitación conocida).
+
+### Versión 1.9.89
+- [ ] Build de GitHub Actions: las 356 pruebas pasan (la de horarios de oración, incluida).

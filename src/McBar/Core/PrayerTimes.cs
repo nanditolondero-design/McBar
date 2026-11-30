@@ -53,7 +53,7 @@ namespace McBar.Core
         {
             var result = new List<PrayerTime>();
             using var doc = JsonDocument.Parse(json);
-            if (!doc.RootElement.TryGetProperty("data", out var data)) return result;
+            if (!doc.RootElement.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Object) return result;
             if (!data.TryGetProperty("timings", out var timings) || timings.ValueKind != JsonValueKind.Object) return result;
             foreach (var name in Order)
             {

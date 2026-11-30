@@ -1,3 +1,17 @@
+## 1.9.89 — 30/11/2026 (corrección de prueba de horarios de oración)
+- `PrayerTimes.Parse`: si `data` es `null` (respuesta de error de Aladhan), devuelve lista vacía en vez de fallar. La prueba `Parse_RespuestaSinTimings_DevuelveVacio` fallaba en el build de 1.9.88.
+- Versión 1.9.89.
+## 1.9.88 — 30/11/2026 (vidrio reactivo conectado)
+- **Vidrio reactivo (etapa 10):** con el tema Vidrio, McBar mide cada 1,5 s la franja de 32 px debajo del área de trabajo del monitor principal. Si el fondo es claro, el vidrio pasa a tinte claro (`Themes/GlassLight.xaml`, con textos del tema claro). Si es oscuro, vuelve al vidrio de siempre. Hay histéresis para que no parpadee.
+- Nueva opción `GlassReactive` (por defecto encendida) en Settings. No tiene pantalla todavía.
+- Solo afecta al tema Vidrio. Con los otros temas no se captura nada.
+- Limitación: si Windows no reserva el área de trabajo debajo de la barra, la franja medida queda debajo de la propia barra y el vidrio no reacciona. No se pudo probar aquí.
+- Versión 1.9.88.
+## 1.9.87 — 30/11/2026 (vidrio reactivo: sensor, sin conectar)
+- **Vidrio reactivo (etapa 10), parte 1:** `Core/GlassAdaptation.cs` mide la luminosidad de una zona (BT.709) y decide si el fondo es oscuro o claro, con histéresis entre 0,42 y 0,58 para que no parpadee. `Native/GlassSampler.cs` captura esa zona cada 1,5 s y avisa solo cuando cambia.
+- **No está conectado.** Ningún elemento de pantalla cambia todavía. Conectarlo cambia cómo se ve el vidrio sobre fondos claros, así que se hace después de que lo apruebes.
+- Pruebas en `GlassTests`.
+- Versión 1.9.87.
 ## 1.9.86 — 30/11/2026 (efecto genio)
 - **Efecto genio** al minimizar y restaurar (`Native/GenieEffect.cs`, matemática en `Core/GenieMath.cs`). Una miniatura en vivo de DWM se achica y se mueve hacia el centro inferior del monitor en 380 ms, con desaceleración y desvanecimiento al final. Al restaurar, hace el recorrido inverso desde ese punto.
 - Lo usan `WindowOps.Minimize` (Stage Manager y "Ocultar" del Dock) y `WindowOps.Activate` (si la ventana estaba minimizada). Si no se conoce el lugar original, se restaura sin efecto.
