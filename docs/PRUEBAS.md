@@ -569,3 +569,23 @@ Tema:
 
 ### Versión 1.9.83
 - [ ] Build de GitHub Actions: compila sin errores y los 342 tests pasan.
+
+### Versión 1.9.84
+- [ ] Build de GitHub Actions: compila y los 342 tests más los de `LyricsTests` pasan.
+- [ ] Con Spotify (o YouTube en Edge) reproduciendo una canción conocida: menú del ícono → "Letras". Aparecen las líneas y la línea actual queda resaltada y acompaña el avance.
+- [ ] Pausar: el resaltado se queda. Cambiar de canción: se recargan las letras de la nueva.
+- [ ] Canción sin letra sincronizada en LRCLIB: aparece "Sin letras para esta canción".
+- [ ] Sin conexión a internet: no se cae; muestra "Sin letras para esta canción".
+- [ ] Cerrar la ventana con "Letras" de nuevo: se cierra; no queda ningún proceso de medios activo si la isla de medios está apagada.
+
+### Versión 1.9.85
+- [ ] Build de GitHub Actions: compila y pasan los tests, incluidos los de `PrayerTimesTests`.
+- [ ] Sin pantalla visible todavía: no hay pruebas manuales de UI en esta versión.
+
+### Versión 1.9.86
+- [ ] Build de GitHub Actions: compila y pasan los tests, incluidos los de `GenieTests`.
+- [ ] Dock → "Ocultar" (o Stage Manager al traer otra app): la ventana se achica hacia el centro inferior y desaparece. No se ven dos animaciones (la nativa y la nuestra).
+- [ ] Restaurar esa ventana desde el Stage Manager o el Dock: sale desde el centro inferior hasta su lugar original.
+- [ ] Ventana minimizada a mano (botón de Windows): se restaura sin efecto, como antes.
+- [ ] Ventana con miniatura que no se puede capturar (protegida, p. ej. algunos reproductores): no se cuelga; se minimiza sin efecto.
+- [ ] Pendiente: efecto genio para la papelera (no hecho).

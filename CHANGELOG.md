@@ -1,3 +1,20 @@
+## 1.9.86 — 30/11/2026 (efecto genio)
+- **Efecto genio** al minimizar y restaurar (`Native/GenieEffect.cs`, matemática en `Core/GenieMath.cs`). Una miniatura en vivo de DWM se achica y se mueve hacia el centro inferior del monitor en 380 ms, con desaceleración y desvanecimiento al final. Al restaurar, hace el recorrido inverso desde ese punto.
+- Lo usan `WindowOps.Minimize` (Stage Manager y "Ocultar" del Dock) y `WindowOps.Activate` (si la ventana estaba minimizada). Si no se conoce el lugar original, se restaura sin efecto.
+- Limitación: el efecto achica y desplaza el rectángulo, no deforma la imagen en curva como el genio de macOS. DWM dibuja la miniatura en un rectángulo.
+- `GenieEffect.Enabled` (por defecto encendido) permite apagarlo desde código.
+- Pruebas de la matemática en `GenieTests`.
+- Versión 1.9.86.
+## 1.9.85 — 30/11/2026 (horarios de oración, datos)
+- **Horarios de oración:** `Core/PrayerTimes.cs` consulta la API de Aladhan (https://aladhan.com, gratis, sin clave) con la ciudad y coordenadas del clima (Preferencias → Ciudad). Método 3 (Muslim World League). Devuelve Fajr, Sunrise, Dhuhr, Asr, Maghrib e Isha, y el próximo horario.
+- Todavía no hay pantalla: los textos se aprueban antes de mostrarlos.
+- `WeatherService.ResolveCityAsync` pasó a `internal` para reusar la geocodificación.
+- Versión 1.9.85.
+## 1.9.84 — 30/11/2026 (letras sincronizadas)
+- **Letras:** se abren desde el menú del ícono de McBar (Letras). Muestran las líneas de la canción que suena y resaltan la que corresponde a la posición actual. Si no hay letra con tiempos, dicen "Sin letras para esta canción".
+- Letras desde LRCLIB (https://lrclib.net, gratis, sin clave). Primero busca por título, artista y duración; si no hay coincidencia, busca por título y artista.
+- Si la isla de medios está apagada, la ventana usa su propia sesión de medios y la libera al cerrarse.
+- Versión 1.9.84.
 ## 1.9.83 — 30/11/2026 (corrección de compilación)
 - `McBarTrayIcon.cs`: faltaba `using System.Windows.Controls.Primitives;` para `PlacementMode` (error CS0103 en el build de 1.9.82).
 - Versión 1.9.83.

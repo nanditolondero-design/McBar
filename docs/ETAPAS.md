@@ -1,3 +1,20 @@
+## 1.9.86 (30/11/2026)
+**Efecto genio (etapa 8).** `Native/GenieEffect.cs` crea una ventana superpuesta sin activación (`MakeToolNoActivate`) y dibuja en ella la miniatura de DWM (`DwmThumb`). Un `DispatcherTimer` de 16 ms mueve la ventana con `SetWindowPos` según `GenieMath.Lerp`, con `EaseOut` y `Opacity`. Mientras dura, `DWMWA_TRANSITIONS_FORCEDISABLED` apaga la animación nativa. Al final minimiza o restaura la ventana real y cierra la superposición. `WindowOps.Minimize` y `WindowOps.Activate` (restauración) lo usan.
+Limitación: no es un pliegue curvo. DWM dibuja la miniatura en un rectángulo; el efecto es de achicar y desplazar.
+Pendiente: el efecto para la papelera del Dock (también pedido en la etapa 8) no se hizo.
+Versión: 1.9.86 / 1.9.86.0.
+
+## 1.9.85 (30/11/2026)
+**Horarios de oración (etapa 6), capa de datos.** `Core/PrayerTimes.cs` llama a `api.aladhan.com/v1/timings/{dd-MM-yyyy}` con latitud, longitud y `method=3`. Las coordenadas salen de `Settings.WeatherLat/WeatherLon` (resueltas con `Weather.ResolveCityAsync`, ahora `internal`). `Parse` lee `data.timings` y quita la zona horaria que Aladhan agrega entre paréntesis. `Next` devuelve el primer horario posterior a la hora dada.
+Pendiente: pantalla y textos (no aprobados todavía).
+Versión: 1.9.85 / 1.9.85.0.
+
+## 1.9.84 (30/11/2026)
+**Letras sincronizadas (etapa 7).** `Core/Lyrics.cs` consulta LRCLIB (`/api/get`, y si no hay coincidencia `/api/search`) y parsea el formato LRC (`[mm:ss.xx]`, con varios tiempos por línea). `Panels/LyricsWindow.cs` no hereda de `PanelWindow`, por la misma razón que `ShelfWindow`. Usa `ActivityHub.Media` cuando existe y, si no, su propio `MediaWatcher`, que se libera al cerrar. Resalta la línea con `Lyrics.IndexAt(lines, Current.LivePosition)` cada 250 ms y se actualiza en `TrackChanged`. Descarta resultados viejos si cambió la canción mientras se buscaba. Abre desde `McBarTrayIcon` (ítem "Letras").
+Textos aprobados: "Letras", "Sin letras para esta canción".
+Pendiente de la etapa 7: no se probó con reproductores reales ni se compiló en esta sesión.
+Versión: 1.9.84 / 1.9.84.0.
+
 ## 1.9.83 (30/11/2026)
 Corrección de compilación de 1.9.82: `McBarTrayIcon.cs` usa `PlacementMode` y necesita `using System.Windows.Controls.Primitives;`. Se agregó.
 Versión: 1.9.83 / 1.9.83.0.

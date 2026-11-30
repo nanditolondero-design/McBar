@@ -195,7 +195,13 @@ namespace McBar.Native
         public static void Activate(IntPtr hwnd)
         {
             if (hwnd == IntPtr.Zero) return;
-            if (Win32.IsIconic(hwnd)) Win32.ShowWindow(hwnd, Win32.SW_RESTORE);
+            // 1.9.85: si estaba minimizada, se restaura con el efecto genio y recién después se trae al frente.
+            if (Win32.IsIconic(hwnd)) { GenieEffect.Restore(hwnd, () => BringToFront(hwnd)); return; }
+            BringToFront(hwnd);
+        }
+
+        private static void BringToFront(IntPtr hwnd)
+        {
             if (Win32.SetForegroundWindow(hwnd)) return;
 
             // Plan B: unir temporalmente la entrada con el hilo que tiene el foco.
@@ -211,7 +217,7 @@ namespace McBar.Native
             }
         }
 
-        public static void Minimize(IntPtr hwnd) { if (hwnd != IntPtr.Zero) Win32.ShowWindow(hwnd, Win32.SW_MINIMIZE); }
+        public static void Minimize(IntPtr hwnd) { if (hwnd != IntPtr.Zero) GenieEffect.Minimize(hwnd); } // 1.9.85: con efecto genio
         public static void ToggleZoom(IntPtr hwnd) { if (hwnd != IntPtr.Zero) Win32.ShowWindow(hwnd, Win32.IsZoomed(hwnd) ? Win32.SW_RESTORE : Win32.SW_MAXIMIZE); }
         public static void Close(IntPtr hwnd) { if (hwnd != IntPtr.Zero) Win32.PostMessage(hwnd, Win32.WM_CLOSE, IntPtr.Zero, IntPtr.Zero); }
 

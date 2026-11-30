@@ -110,7 +110,7 @@ namespace McBar.Core
             }
         }
 
-        private static async Task<bool> ResolveCityAsync(string city)
+        internal static async Task<bool> ResolveCityAsync(string city)
         {
             if (string.IsNullOrWhiteSpace(city)) return false;
             var url = "https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&name=" + Uri.EscapeDataString(city.Trim());

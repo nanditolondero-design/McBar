@@ -163,6 +163,7 @@ namespace McBar.Native
                 var cm = new ContextMenu { PlacementTarget = anchor, Placement = PlacementMode.MousePoint };
                 cm.Items.Add(Item("Abrir Preferencias", () => App.OpenSettings()));
                 cm.Items.Add(Item("Bandeja", () => ShelfWindow.Toggle())); // 1.9.82
+                cm.Items.Add(Item("Letras", () => LyricsWindow.Toggle())); // 1.9.84
 
                 var start = new MenuItem { Header = "Iniciar con Windows", IsCheckable = true, IsChecked = s.StartWithWindows };
                 start.Click += (_, _) =>
