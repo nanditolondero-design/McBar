@@ -1,8 +1,9 @@
 // McBar — Creado por Andrés Londero
-// 1.9.72: papelera animada del Dock. Un tacho dibujado por McBar (vectorial) con la tapa en una bisagra:
-//   - vacía  → tapa cerrada (plana arriba)
-//   - llena  → tapa a medio cerrar (un poco levantada) y un papel asomando adentro
-//   - al acercar un archivo (o arrastrar algo a la papelera) → la tapa se abre de golpe, con un rebote tipo gota
+// 1.9.72: papelera animada del Dock. 1.9.73: aspecto más realista (bote metálico con volumen: gradientes, boca
+// elíptica y tapa con relieve) en vez del dibujo plano "caricatura".
+//   - vacía  → tapa cerrada
+//   - llena  → tapa a medio cerrar y un papel asomando
+//   - al acercar un archivo (o arrastrar algo a la papelera) → la tapa se abre con un rebote tipo gota
 // Todo con animaciones suaves sobre el ángulo de la tapa. Escala sola al tamaño del ícono (Viewbox).
 using System;
 using System.Windows;
@@ -15,67 +16,90 @@ namespace McBar.Dock
 {
     internal sealed class TrashCan : Viewbox
     {
-        private readonly RotateTransform _lid = new RotateTransform(0, 14, 24); // bisagra arriba a la izquierda
-        private readonly ScaleTransform _squash = new ScaleTransform(1, 1, 50, 92); // "squash" del cuerpo (pivota en la base)
-        private readonly UIElement _paper;        // papel que asoma cuando está llena
+        private readonly RotateTransform _lid = new RotateTransform(0, 26, 28); // bisagra atrás-izquierda de la tapa
+        private readonly ScaleTransform _squash = new ScaleTransform(1, 1, 50, 92);
+        private readonly UIElement _paper;
         private bool _full;
         private bool _open;
 
-        // ángulos de la tapa
         private const double Closed = 0;
-        private const double Ajar = -16;   // a medio cerrar (llena)
-        private const double Open = -62;   // abierta (archivo encima)
+        private const double Ajar = -14;   // a medio cerrar (llena)
+        private const double Open = -74;   // abierta
 
         public TrashCan()
         {
             Stretch = Stretch.Uniform;
             var canvas = new Canvas { Width = 100, Height = 100 };
 
-            Brush body = Frozen(Color.FromRgb(0xD5, 0xD9, 0xDF));   // gris claro (se ve bien sobre el Dock oscuro)
-            Brush edge = Frozen(Color.FromRgb(0x9A, 0xA1, 0xAA));
-            Brush slat = Frozen(Color.FromArgb(0x66, 0x6B, 0x72, 0x7C));
-
-            // ----- cuerpo del tacho (trapecio con base redondeada) -----
-            var bodyPath = new Path
+            // ----- metal: gradientes que dan la curva del cilindro -----
+            var metal = new LinearGradientBrush
             {
-                Fill = body,
-                Stroke = edge,
-                StrokeThickness = 2.2,
-                StrokeLineJoin = PenLineJoin.Round,
-                Data = Geometry.Parse("M 22,34 L 78,34 L 72,90 Q 71,95 66,95 L 34,95 Q 29,95 28,90 Z"),
+                StartPoint = new Point(0, 0), EndPoint = new Point(1, 0),
+                GradientStops =
+                {
+                    new GradientStop(Color.FromRgb(0xB9, 0xBF, 0xC7), 0.00),
+                    new GradientStop(Color.FromRgb(0xEE, 0xF1, 0xF4), 0.22),
+                    new GradientStop(Color.FromRgb(0xCF, 0xD4, 0xDA), 0.50),
+                    new GradientStop(Color.FromRgb(0xF2, 0xF4, 0xF6), 0.74),
+                    new GradientStop(Color.FromRgb(0xA7, 0xAD, 0xB6), 1.00),
+                }
+            };
+            metal.Freeze();
+            var metalLid = new LinearGradientBrush
+            {
+                StartPoint = new Point(0, 0), EndPoint = new Point(1, 0),
+                GradientStops =
+                {
+                    new GradientStop(Color.FromRgb(0xC4, 0xCA, 0xD1), 0.00),
+                    new GradientStop(Color.FromRgb(0xF6, 0xF8, 0xFA), 0.30),
+                    new GradientStop(Color.FromRgb(0xD7, 0xDC, 0xE1), 0.60),
+                    new GradientStop(Color.FromRgb(0xAE, 0xB4, 0xBC), 1.00),
+                }
+            };
+            metalLid.Freeze();
+            Brush edge = Frozen(Color.FromRgb(0x82, 0x89, 0x92));
+            Brush innerMouth = new LinearGradientBrush(Color.FromRgb(0x3A, 0x3E, 0x44), Color.FromRgb(0x62, 0x67, 0x6E), 90);
+
+            // sombra en el piso
+            var shadow = new Ellipse { Width = 54, Height = 10, Fill = Frozen(Color.FromArgb(0x33, 0, 0, 0)) };
+            Canvas.SetLeft(shadow, 23); Canvas.SetTop(shadow, 90);
+            canvas.Children.Add(shadow);
+
+            // ----- cuerpo (cilindro un poco cónico) con el "squash" al abrir -----
+            var bodyG = new TransformGroup(); bodyG.Children.Add(_squash);
+            var body = new Path
+            {
+                Fill = metal, Stroke = edge, StrokeThickness = 1.4, StrokeLineJoin = PenLineJoin.Round,
+                Data = Geometry.Parse("M 26,36 L 74,36 L 70,88 Q 69,93 50,93 Q 31,93 30,88 Z"),
                 RenderTransform = _squash,
             };
-            canvas.Children.Add(bodyPath);
+            canvas.Children.Add(body);
 
-            // rayitas verticales (como el tacho de macOS)
-            for (int i = 0; i < 3; i++)
-            {
-                double x = 38 + i * 12;
-                var line = new Line { X1 = x, Y1 = 40, X2 = x - 1.5, Y2 = 88, Stroke = slat, StrokeThickness = 2.4, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, RenderTransform = _squash };
-                canvas.Children.Add(line);
-            }
+            // boca (elipse oscura) para dar profundidad
+            var mouth = new Ellipse { Width = 48, Height = 13, Fill = innerMouth, Stroke = edge, StrokeThickness = 1.2, RenderTransform = _squash };
+            Canvas.SetLeft(mouth, 26); Canvas.SetTop(mouth, 29);
+            canvas.Children.Add(mouth);
 
             // ----- papel asomando (solo cuando está llena) -----
             _paper = new Path
             {
-                Fill = Frozen(Color.FromRgb(0xF4, 0xF6, 0xF8)),
-                Stroke = edge,
-                StrokeThickness = 1.6,
-                Data = Geometry.Parse("M 40,36 Q 44,27 50,33 Q 56,26 60,36 Q 62,33 61,38 L 39,38 Q 38,33 40,36 Z"),
-                Opacity = 0,
-                RenderTransformOrigin = new Point(0.5, 1),
-                RenderTransform = new ScaleTransform(1, 0),
+                Fill = Frozen(Color.FromRgb(0xF6, 0xF8, 0xFA)), Stroke = Frozen(Color.FromRgb(0xC2, 0xC7, 0xCE)), StrokeThickness = 1,
+                Data = Geometry.Parse("M 40,34 Q 45,25 51,31 Q 57,24 61,33 Q 64,30 62,36 L 39,36 Q 37,31 40,34 Z"),
+                Opacity = 0, RenderTransformOrigin = new Point(0.5, 1), RenderTransform = new ScaleTransform(1, 0),
             };
             canvas.Children.Add(_paper);
 
-            // ----- tapa (barra redondeada + manija), con bisagra a la izquierda -----
+            // ----- tapa (disco con relieve + manija), con bisagra atrás -----
             var lidGroup = new Canvas { RenderTransform = _lid };
-            var lidBar = new Rectangle { Width = 72, Height = 11, RadiusX = 5, RadiusY = 5, Fill = body, Stroke = edge, StrokeThickness = 2.2 };
-            Canvas.SetLeft(lidBar, 14); Canvas.SetTop(lidBar, 19);
-            var handle = new Rectangle { Width = 20, Height = 7, RadiusX = 3.5, RadiusY = 3.5, Fill = body, Stroke = edge, StrokeThickness = 2.2 };
-            Canvas.SetLeft(handle, 40); Canvas.SetTop(handle, 12);
-            lidGroup.Children.Add(handle);
-            lidGroup.Children.Add(lidBar);
+            var lidDisc = new Ellipse { Width = 54, Height = 15, Fill = metalLid, Stroke = edge, StrokeThickness = 1.4 };
+            Canvas.SetLeft(lidDisc, 23); Canvas.SetTop(lidDisc, 21);
+            var lidTop = new Ellipse { Width = 40, Height = 9, Fill = metalLid, Stroke = Frozen(Color.FromArgb(0x55, 0x82, 0x89, 0x92)), StrokeThickness = 1 };
+            Canvas.SetLeft(lidTop, 30); Canvas.SetTop(lidTop, 18);
+            var knob = new Ellipse { Width = 12, Height = 7, Fill = metalLid, Stroke = edge, StrokeThickness = 1.2 };
+            Canvas.SetLeft(knob, 44); Canvas.SetTop(knob, 13);
+            lidGroup.Children.Add(lidDisc);
+            lidGroup.Children.Add(lidTop);
+            lidGroup.Children.Add(knob);
             canvas.Children.Add(lidGroup);
 
             Child = canvas;
@@ -83,7 +107,6 @@ namespace McBar.Dock
 
         private static Brush Frozen(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
 
-        /// <summary>Vacía / llena. Cambia el reposo de la tapa (cerrada vs a medio cerrar) y muestra el papel.</summary>
         public void SetFull(bool full)
         {
             if (_full == full) return;
@@ -92,7 +115,6 @@ namespace McBar.Dock
             AnimatePaper(_full);
         }
 
-        /// <summary>Abierta (hay un archivo encima / se está por tirar algo) → tapa bien arriba, con rebote.</summary>
         public void SetOpen(bool open)
         {
             if (_open == open) return;
@@ -100,9 +122,8 @@ namespace McBar.Dock
             AnimateLid(_open ? Open : (_full ? Ajar : Closed), bouncy: _open);
             if (_open)
             {
-                // pequeño "squash" del cuerpo al abrir, tipo gota
-                Pulse(_squash, ScaleTransform.ScaleYProperty, 1, 0.92, 1);
-                Pulse(_squash, ScaleTransform.ScaleXProperty, 1, 1.06, 1);
+                Pulse(_squash, ScaleTransform.ScaleYProperty, 0.93);
+                Pulse(_squash, ScaleTransform.ScaleXProperty, 1.05);
             }
         }
 
@@ -111,7 +132,7 @@ namespace McBar.Dock
             var a = new DoubleAnimation(to, TimeSpan.FromMilliseconds(bouncy ? 420 : 240))
             {
                 EasingFunction = bouncy
-                    ? new BackEase { Amplitude = 0.6, EasingMode = EasingMode.EaseOut }
+                    ? new BackEase { Amplitude = 0.5, EasingMode = EasingMode.EaseOut }
                     : new QuadraticEase { EasingMode = EasingMode.EaseOut }
             };
             _lid.BeginAnimation(RotateTransform.AngleProperty, a);
@@ -124,11 +145,11 @@ namespace McBar.Dock
             _paper.BeginAnimation(OpacityProperty, new DoubleAnimation(show ? 1 : 0, TimeSpan.FromMilliseconds(200)));
         }
 
-        private static void Pulse(Transform t, DependencyProperty p, double from, double mid, double to)
+        private static void Pulse(Transform t, DependencyProperty p, double mid)
         {
             var a = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromMilliseconds(380) };
             a.KeyFrames.Add(new EasingDoubleKeyFrame(mid, KeyTime.FromPercent(0.4), new QuadraticEase { EasingMode = EasingMode.EaseOut }));
-            a.KeyFrames.Add(new EasingDoubleKeyFrame(to, KeyTime.FromPercent(1.0), new BackEase { Amplitude = 0.5, EasingMode = EasingMode.EaseOut }));
+            a.KeyFrames.Add(new EasingDoubleKeyFrame(1, KeyTime.FromPercent(1.0), new BackEase { Amplitude = 0.5, EasingMode = EasingMode.EaseOut }));
             t.BeginAnimation(p, a);
         }
     }

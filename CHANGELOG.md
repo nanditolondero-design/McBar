@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.9.73 — 29/11/2026 (papelera más realista)
+- La **papelera animada** ahora se ve más realista: un bote metálico con volumen (gradientes que dan la curva del cilindro, boca elíptica oscura, tapa con relieve y manija, sombra en el piso), en vez del dibujo plano anterior. Las animaciones (abrir al acercar un archivo, quedar "llena" con la tapa a medio cerrar) son las mismas.
+- El interruptor que antes decía "Modo gota" pasa a llamarse **"Animación con rebote (gelatina)"**: era el rebote al expandir. El nombre "modo gota" queda para el modo de gotas que siguen el mouse (en camino).
+
 ## 1.9.72 — 29/11/2026 (papelera animada + modo gota)
 - **Papelera animada** (Preferencias → Dock, activada de fábrica): la papelera ahora es un tacho dibujado por McBar. Está **cerrado** cuando está vacía; al **acercarle un archivo** (o arrastrar un ícono del Dock a la papelera) **se abre la tapa** con un rebote tipo gota; cuando tiene cosas queda **"llena"**, con la tapa a medio cerrar y un papel asomando. Se puede apagar y volver al ícono de siempre de Windows.
 - **Modo gota / gelatina** (Preferencias → Dock, apagado de fábrica): la **isla**, los **paneles de la barra de arriba** y el **Dock** se expanden con un rebote elástico (squash & stretch), como una gota de agua que se estira y vuelve. La isla y los paneles entran con más rebote; los íconos del Dock usan un resorte sub-amortiguado que "rebota" al agrandarse. (No usa efectos de GPU, así que no afecta la memoria gráfica.)
