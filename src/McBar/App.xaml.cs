@@ -36,7 +36,7 @@ namespace McBar
         internal static ShellHook? Hook { get; private set; }
 
         public static List<DockWindow> Docks { get; } = new List<DockWindow>();
-        public static List<Native.DropletWindow> Droplets { get; } = new List<Native.DropletWindow>(); // 1.9.74: modo gota
+        internal static List<Native.DropletWindow> Droplets { get; } = new List<Native.DropletWindow>(); // 1.9.74: modo gota
         public static List<MenuBarWindow> MenuBars { get; } = new List<MenuBarWindow>();
         internal static List<IslandWindow> Islands { get; } = new List<IslandWindow>();
         /// <summary>El Dock del monitor principal (para "Agregar al Dock" desde el Launchpad).</summary>
