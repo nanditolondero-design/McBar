@@ -1,4 +1,18 @@
+## 1.9.78 — 30/11/2026 (papelera que se tumba, gota que toma el tamaño del panel)
+- **La papelera se puede arrastrar.** Al sacarla del Dock se tumba sobre su borde inferior derecho y abre la tapa. Al soltarla afuera, vacía la papelera y vuelve a su lugar al terminar. Si se suelta adentro del Dock, solo vuelve a su lugar, sin vaciar nada.
+- **Gota:** el cuerpo que se estira toma el tamaño real de la isla o del Dock (antes era un ancho fijo de 300 px), así que el paso de gota a panel no queda cortado.
+- **Corrección de versión:** `app.manifest` decía 1.9.74.0 y ahora coincide con el proyecto (1.9.78.0).
+- Los archivos de documentación (`ETAPAS.md` y `PRUEBAS.md`) quedan al día con 1.9.75 a 1.9.78.
+
 # Cambios
+
+## 1.9.77 — 29/11/2026 (estilo Gota, rehecho)
+- **"Gota" es ahora un estilo más**, al lado de "Barra de menú" e "Isla dinámica" (Preferencias → Barra superior → Tipo). El interruptor "Modo gota" de la 1.9.74 se quitó (si lo tenías prendido, se pasa solo al estilo Gota).
+- Con el estilo Gota, la **isla** (arriba) y el **Dock** (abajo) quedan **escondidos**, y no reservan lugar en la pantalla.
+- Al **acercar el mouse a un borde** se **forma una gota de agua** pegada a ese borde (colgando del borde de arriba, subiendo desde el de abajo), con un cuello que la une al borde; crece a medida que te acercás y sigue al cursor.
+- Al **tocarla**, la gota **se estira y se convierte** en la isla (con sus opciones) o en el Dock (con sus íconos), **siempre pegada al borde**, con empalmes curvos en la unión (como un menisco). La isla y el Dock quedan sin separación del borde.
+- Al **alejar el mouse**, el panel se esconde y la gota se vuelve a absorber en el borde.
+- Es una base para afinar: el tamaño de la gota/panel, los colores y el rebote se ajustan con tus comentarios.
 
 ## 1.9.76 — 29/11/2026 (menús con el botón derecho)
 - Posible causa del cuelgue al abrir menús con el botón derecho: para armar el menú de un ícono del Dock se le pedía el título a cada ventana de la app con GetWindowText, que le manda un mensaje a la otra app y espera; si esa app estaba ocupada o trabada (abriéndose, por ejemplo), McBar se quedaba esperando. Ahora el título se pide con un tiempo máximo de 100 ms (SendMessageTimeout). Lo mismo para la comprobación de "ventana con título" que se hace con cada ventana nueva.

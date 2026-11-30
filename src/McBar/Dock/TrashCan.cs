@@ -18,6 +18,7 @@ namespace McBar.Dock
     {
         private readonly RotateTransform _lid = new RotateTransform(0, 26, 28); // bisagra atrás-izquierda de la tapa
         private readonly ScaleTransform _squash = new ScaleTransform(1, 1, 50, 92);
+        private readonly RotateTransform _tilt = new RotateTransform(0); // 1.9.78: se tumba al arrastrarla fuera del Dock
         private readonly UIElement _paper;
         private bool _full;
         private bool _open;
@@ -103,9 +104,29 @@ namespace McBar.Dock
             canvas.Children.Add(lidGroup);
 
             Child = canvas;
+            // 1.9.78: gira sobre su borde inferior derecho, como si la tiraran
+            RenderTransform = _tilt;
+            RenderTransformOrigin = new Point(0.9, 0.95);
         }
 
         private static Brush Frozen(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
+
+        /// <summary>
+        /// 1.9.78: tumba la papelera (al arrastrarla fuera del Dock) o la vuelve a su lugar. Al volver puede rebotar.
+        /// </summary>
+        public void SetTilt(bool tipped, bool bouncy)
+        {
+            var a = new DoubleAnimation(tipped ? TippedAngle : 0, TimeSpan.FromMilliseconds(tipped ? 300 : 420))
+            {
+                EasingFunction = bouncy
+                    ? new BackEase { Amplitude = 0.4, EasingMode = EasingMode.EaseOut }
+                    : new QuadraticEase { EasingMode = EasingMode.EaseOut }
+            };
+            _tilt.BeginAnimation(RotateTransform.AngleProperty, a);
+        }
+
+        /// <summary>Ángulo de la papelera tumbada (negativo = hacia la izquierda).</summary>
+        private const double TippedAngle = -64;
 
         public void SetFull(bool full)
         {

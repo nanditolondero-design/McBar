@@ -28,7 +28,7 @@ namespace McBar.MenuBar
     {
         /// <summary>Separación con el borde de arriba.</summary>
         public static double TopGapFor(AppSettings s) => 6;
-        private static double TopMargin => 6;
+        private static double TopMargin => SettingsStore.Current.IsDroplet ? 0 : 6; // 1.9.77: en el estilo Gota va pegada al borde
         private const double BaseWindowHeight = 300;
 
         // Tamaño de la píldora en reposo según Preferencias → Isla dinámica → Tamaño.
@@ -139,7 +139,7 @@ namespace McBar.MenuBar
         private readonly DispatcherTimer _peekHide = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
 
         public MonitorInfo Monitor => _monitor;
-        public int ReservePx => _wantVisible && SettingsStore.Current.IslandReserveSpace
+        public int ReservePx => _wantVisible && !SettingsStore.Current.IsDroplet && SettingsStore.Current.IslandReserveSpace
             ? (int)Math.Ceiling((TopMargin + CompactHeightFor(SettingsStore.Current) + 4) * _monitor.Scale) : 0;
 
         public IslandWindow(MonitorInfo monitor)
@@ -414,6 +414,19 @@ namespace McBar.MenuBar
         }
 
         // ================== Ventana ==================
+
+        /// <summary>1.9.77 (estilo Gota): expande la isla con sus opciones (si está en reposo).</summary>
+        public void ExpandNow() { if (_state == State.Compact) GoExpanded(); }
+
+        /// <summary>1.9.77 (estilo Gota): rectángulo de la píldora en píxeles de pantalla.</summary>
+        public PxRect? PanelRectPx()
+        {
+            if (_hwnd == IntPtr.Zero || !IsVisible || _pill.ActualWidth < 1) return null;
+            double sc = _monitor.Scale;
+            int w = (int)Math.Round(_pill.ActualWidth * sc), h = (int)Math.Round(_pill.ActualHeight * sc);
+            int l = _winLeftPx + (_winWidthPx - w) / 2, t = _winTopPx + (int)Math.Round(TopMargin * sc);
+            return new PxRect(l, t, l + w, t + h);
+        }
 
         public void SetVisible(bool visible)
         {

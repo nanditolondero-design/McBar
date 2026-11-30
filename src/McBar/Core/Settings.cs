@@ -70,7 +70,10 @@ namespace McBar.Core
 
         /// <summary>Isla o gota (las dos usan la ventana de la isla).</summary>
         [System.Text.Json.Serialization.JsonIgnore]
-        public bool IsIslandLike => TopBarMode == "island";
+        public bool IsIslandLike => TopBarMode == "island" || TopBarMode == "drop";
+        /// <summary>1.9.77: estilo Gota (isla arriba y Dock abajo escondidos; gotas en los bordes).</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public bool IsDroplet => TopBarMode == "drop";
 
         public static List<PinnedApp> DefaultStacks() => new List<PinnedApp>
         {
@@ -411,8 +414,8 @@ namespace McBar.Core
             s.Stacks.RemoveAll(p => p == null || string.IsNullOrWhiteSpace(p.Target));
             s.TrayHiddenIds ??= new List<string>();
             if (s.DockStyle != "floating" && s.DockStyle != "full" && s.DockStyle != "taskbar" && s.DockStyle != "icons") s.DockStyle = "classic";
-            if (s.TopBarMode == "drop") s.TopBarMode = "island"; // la gota se quitó en la 0.4.3
-            if (s.TopBarMode != "island") s.TopBarMode = "menubar";
+            if (s.DropletMode) { s.TopBarMode = "drop"; s.DropletMode = false; } // 1.9.77: el "modo gota" pasó a ser un estilo
+            if (s.TopBarMode != "island" && s.TopBarMode != "drop") s.TopBarMode = "menubar";
             s.LaunchpadTransparency = Math.Clamp(s.LaunchpadTransparency, 0, 100);
             s.LaunchpadIconSize = s.LaunchpadIconSize <= 0 ? 0 : Math.Clamp(s.LaunchpadIconSize, 32, 128);
             s.LaunchpadLabelSize = s.LaunchpadLabelSize <= 0 ? 0 : Math.Clamp(s.LaunchpadLabelSize, 9, 20);

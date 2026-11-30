@@ -144,7 +144,6 @@ namespace McBar.Panels
             // 1.9.72: papelera animada y modo gota
             dock.Children.Add(Switch("Papelera animada (la tapa se abre al acercar un archivo)", s.AnimatedTrash, v => { s.AnimatedTrash = v; foreach (var d in App.Docks) d.RefreshIcons(); }));
             dock.Children.Add(Switch("Animación con rebote al expandir (efecto gelatina en isla, barra y Dock)", s.JellyMode, v => s.JellyMode = v));
-            dock.Children.Add(Switch("Modo gota (experimental): gotas en los bordes que siguen el mouse; tocalas para abrir la isla arriba y el Dock abajo", s.DropletMode, v => { s.DropletMode = v; App.RebuildLayout(); }));
             dock.Children.Add(MacIconsBox(s)); // 1.4.0
             var restore = new Button { Content = "Volver a poner la Papelera y Descargas", Margin = new Thickness(0, 10, 0, 4), HorizontalAlignment = HorizontalAlignment.Left };
             restore.SetResourceReference(StyleProperty, "McButton");
@@ -156,7 +155,7 @@ namespace McBar.Panels
             root.Children.Add(Header("Barra superior"));
             var bar = new StackPanel();
             bar.Children.Add(Switch("Mostrar la barra superior", s.ShowMenuBar, v => s.ShowMenuBar = v));
-            bar.Children.Add(Segment("Tipo", new[] { ("menubar", "Barra de menú"), ("island", "Isla dinámica") },
+            bar.Children.Add(Segment("Tipo", new[] { ("menubar", "Barra de menú"), ("island", "Isla dinámica"), ("drop", "Gota") },
                 s.TopBarMode, v => { s.TopBarMode = v; Changed(); }));
             bar.Children.Add(Switch("Mostrar el porcentaje de batería", s.ShowBatteryPercent, v => s.ShowBatteryPercent = v));
             bar.Children.Add(Switch("Mostrar la fecha en el reloj", s.ShowDateInClock, v => s.ShowDateInClock = v));

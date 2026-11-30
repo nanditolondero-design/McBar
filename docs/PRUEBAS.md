@@ -526,3 +526,13 @@ Tema:
 ### Consumo
 - [ ] En reposo (sin tocar nada) McBar usa ~0 % de procesador.
 - [ ] La memoria vuelve a bajar unos segundos después de cerrar el Launchpad o los paneles.
+
+### Versión 1.9.78
+- [ ] Dock: arrastrar la papelera hacia arriba, fuera del Dock → se tumba hacia la izquierda y se abre la tapa. Volver adentro del Dock → se endereza con un rebote y la tapa se cierra. No aparece el fantasma ni el cartel "Quitar del Dock".
+- [ ] Soltar la papelera afuera del Dock con cosas en la papelera → queda tumbada unos segundos, se vacía, vuelve a su lugar y pasa a vacía (tapa cerrada, sin papel).
+- [ ] Soltar la papelera adentro del Dock → vuelve a su lugar sin vaciar nada (los elementos siguen en la papelera).
+- [ ] Vaciar desde el menú de la papelera ("Vaciar papelera…") sigue funcionando con su confirmación.
+- [ ] Con la papelera animada apagada (Preferencias → Dock): arrastrarla afuera y soltarla vacía la papelera sin errores.
+- [ ] Estilo Gota (Preferencias → Barra superior → Tipo: Gota): al tocar la gota de arriba, la isla se despliega centrada y pegada al borde, con el mismo ancho que la píldora. Tocar la gota de abajo: el Dock se despliega con su ancho real, pegado al borde.
+- [ ] Con la gota: al alejar el mouse el panel se esconde y la gota vuelve a absorberse en el borde.
+- [ ] Carpeta Mc: `src/McBar/app.manifest` y `McBar.csproj` muestran la misma versión (1.9.78).

@@ -588,47 +588,43 @@ namespace McBar
             _watchdog.Start();
         }
 
-        // ================== Modo gota (1.9.74) ==================
+        // ================== Estilo Gota (1.9.77) ==================
 
-        /// <summary>Crea (o saca) las gotas de los bordes. En modo gota, la barra/isla y el Dock del monitor primario
-        /// arrancan escondidos; cada gota los muestra/oculta al tocarla.</summary>
+        /// <summary>Crea (o saca) las gotas de los bordes. En el estilo Gota la isla y el Dock del monitor principal quedan
+        /// escondidos; cada gota los muestra al tocarla y los vuelve a esconder cuando el mouse se va.</summary>
         private static void ApplyDroplets(List<MonitorInfo> monitors)
         {
             foreach (var dp in Droplets) { try { dp.Teardown(); } catch { } }
             Droplets.Clear();
-            if (!SettingsStore.Current.DropletMode || monitors.Count == 0) return;
+            foreach (var dk in Docks) dk.SetDropletHidden(false);
+            if (!SettingsStore.Current.IsDroplet || monitors.Count == 0) return;
             var m = monitors.FirstOrDefault(x => x.Primary) ?? monitors[0];
-            // esconder la barra/isla y el Dock normales de ese monitor
-            foreach (var mb in MenuBars) if (mb.Monitor.Device == m.Device) mb.SetVisible(false);
-            foreach (var isl in Islands) if (isl.Monitor.Device == m.Device) isl.SetVisible(false);
+            var isl = Islands.FirstOrDefault(x => x.Monitor.Device == m.Device);
             var dock = Docks.FirstOrDefault(x => x.Monitor.Device == m.Device);
-            dock?.Hide();
             try
             {
-                var top = new Native.DropletWindow(m, true, () => ToggleTopPanel(m.Device));
-                top.Show(); Droplets.Add(top);
+                if (isl != null)
+                {
+                    isl.SetVisible(false);
+                    var top = new Native.DropletWindow(m, true, isl, () => isl.PanelRectPx(),
+                        () =>
+                        {
+                            isl.SetVisible(true);
+                            isl.Dispatcher.BeginInvoke(new Action(isl.ExpandNow), DispatcherPriority.Loaded);
+                        },
+                        () => isl.SetVisible(false));
+                    top.Show(); Droplets.Add(top);
+                }
                 if (dock != null)
                 {
-                    var bot = new Native.DropletWindow(m, false, () => ToggleDockPanel(m.Device));
+                    dock.SetDropletHidden(true);
+                    var bot = new Native.DropletWindow(m, false, dock, () => dock.PanelRectPx(),
+                        () => dock.SetDropletHidden(false),
+                        () => dock.SetDropletHidden(true));
                     bot.Show(); Droplets.Add(bot);
                 }
             }
-            catch (Exception ex) { Log.Write("Modo gota: " + ex.Message); }
-        }
-
-        private static void ToggleTopPanel(string device)
-        {
-            var isl = Islands.FirstOrDefault(x => x.Monitor.Device == device);
-            if (isl != null) { isl.SetVisible(!isl.IsVisible); return; }
-            var mb = MenuBars.FirstOrDefault(x => x.Monitor.Device == device);
-            mb?.SetVisible(mb.IsVisible != true);
-        }
-
-        private static void ToggleDockPanel(string device)
-        {
-            var d = Docks.FirstOrDefault(x => x.Monitor.Device == device);
-            if (d == null) return;
-            if (d.IsVisible) d.Hide(); else d.Show();
+            catch (Exception ex) { Log.Write("Estilo Gota: " + ex.Message); }
         }
 
         /// <summary>Vuelve a poner arriba de todo la barra/isla y el Dock (por si otra ventana "siempre visible" los tapó).</summary>

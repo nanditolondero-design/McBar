@@ -1,3 +1,20 @@
+## 1.9.78 (30/11/2026)
+Papelera arrastrable. `DockWindow.CanDrag` admite `DockItemKind.Trash`. Mientras se arrastra, `UpdateTrashDrag` llama `TrashCan.SetTilt(true, false)` y `SetOpen(true)` al salir del Dock (`IsPulledOut`), y las vuelve a 0 al entrar. En `Stage_MouseLeftButtonUp`, la papelera se deriva a `EndTrashDrag(item, empty: pulledOut)` y no pasa por `RemoveFromDock` ni por el fantasma. `EndTrashDrag` vacía con `SystemInfo.EmptyRecycleBinAsync` y vuelve la papelera a su lugar cuando terminan el vaciado y una pausa de 700 ms; un temporizador de 8 s de respaldo evita que quede tumbada si el vaciado ya estaba en curso. `TrashCan`: `RotateTransform` propio (`_tilt`) con pivote en (0,9; 0,95) y ángulo `TippedAngle = -64`. Layout: la papelera no sigue al cursor ni se reordena mientras se arrastra.
+Gota: `DropletWindow` mide el panel real con `_panelRect()` mientras está abierto y suaviza `_pw`/`_ph` (DIP) con `dt*12`; `Draw` los usa en lugar del 300×44/64 fijo.
+Versión: `McBar.csproj` 1.9.78 / 1.9.78.0; `app.manifest` 1.9.78.0 (estaba en 1.9.74.0).
+
+## 1.9.77 (29/11/2026)
+Estilo Gota (ver CHANGELOG). `TopBarMode` admite `"drop"` (`Settings.IsDroplet`). `Settings` migra `DropletMode` a `TopBarMode = "drop"`. `App.ApplyDroplets` oculta la isla y el Dock del monitor primario (`DockWindow.SetDropletHidden`) y crea una `DropletWindow` arriba y otra abajo. `IslandWindow.ExpandNow` y `PanelRectPx`; `DockWindow.PanelRectPx`. Margen superior de la isla 0 en el estilo Gota.
+
+## 1.9.76 (29/11/2026)
+Títulos de ventana con tope de 100 ms: `WindowOps.GetTitle` y `HasTitle` usan `SendMessageTimeout` (`WM_GETTEXTLENGTH` y `WM_GETTEXT`) en vez de `GetWindowText`; `WindowTracker` usa `HasTitle`. Ventanas trabadas ya no bloquean la interfaz al armar menús. Nota: es la causa más probable del cuelgue con botón derecho, no confirmada con log.
+
+## 1.9.75 (29/11/2026)
+Arreglo de compilación: `App.Droplets` pasa a `internal` porque `DropletWindow` es interna (CS0053).
+
+## 1.9.74 (29/11/2026)
+Primera versión del modo gota (`Settings.DropletMode`, `App.ApplyDroplets`, `Native/DropletWindow.cs`).
+
 # Etapas
 
 ## 1.9.72 (29/11/2026)

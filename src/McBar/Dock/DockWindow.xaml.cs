@@ -109,7 +109,7 @@ namespace McBar.Dock
         // de Windows 11, sin lupa) e "icons" (sin fondo: solo íconos con sus indicadores).
         private bool IsTaskbar => S.DockStyle == "taskbar";
         private bool NoBackground => S.DockStyle == "icons";
-        private double BottomMargin => S.DockStyle == "floating" || IsTaskbar ? 12 : 4;
+        private double BottomMargin => S.IsDroplet ? 0 : (S.DockStyle == "floating" || IsTaskbar ? 12 : 4); // 1.9.77: el estilo Gota va pegado al borde
         private double Radius => S.DockStyle == "floating" ? 22 : S.DockStyle == "full" ? 14 : IsTaskbar ? 14 : 18;
         /// <summary>El desenfoque de Windows va en una ventana aparte que no puede seguir cuadro a cuadro a la
         /// barra: con desenfoque el fondo queda quieto (0.4.3: antes se veía mal la animación y volvían las esquinas).</summary>
@@ -119,7 +119,7 @@ namespace McBar.Dock
         private double IconBottom => ActualHeight - BottomMargin - Pad;
 
         /// <summary>Píxeles a reservar abajo para que las ventanas maximizadas no queden tapadas.</summary>
-        public int ReservePx => AutoHide ? 0 : (int)Math.Ceiling((BarHeight + BottomMargin) * _monitor.Scale);
+        public int ReservePx => AutoHide || S.IsDroplet ? 0 : (int)Math.Ceiling((BarHeight + BottomMargin) * _monitor.Scale);
 
         // Ventana rápida (común, con vidrio de DWM y forma recortada) en lugar de "en capas".
         private readonly bool _fast;
@@ -231,9 +231,33 @@ namespace McBar.Dock
         {
             if (_fullscreen == fullscreen) return;
             _fullscreen = fullscreen;
-            var v = fullscreen ? Visibility.Hidden : Visibility.Visible;
-            Visibility = v;
-            _backdrop.Visibility = fullscreen || !S.BackdropBlur || NoBackground ? Visibility.Hidden : Visibility.Visible;
+            ApplyHidden();
+        }
+
+        // 1.9.77: estilo Gota: el Dock queda escondido hasta que se toca la gota de abajo
+        private bool _dropHidden;
+        public void SetDropletHidden(bool hidden)
+        {
+            if (_dropHidden == hidden) return;
+            _dropHidden = hidden;
+            ApplyHidden();
+        }
+
+        private void ApplyHidden()
+        {
+            bool hide = _fullscreen || _dropHidden;
+            Visibility = hide ? Visibility.Hidden : Visibility.Visible;
+            _backdrop.Visibility = hide || !S.BackdropBlur || NoBackground ? Visibility.Hidden : Visibility.Visible;
+        }
+
+        /// <summary>1.9.77 (estilo Gota): rectángulo del Dock en píxeles de pantalla.</summary>
+        public PxRect? PanelRectPx()
+        {
+            if (_hwnd == IntPtr.Zero || !IsVisible || _lastBarW < 1) return null;
+            double sc = _monitor.Scale;
+            int l = _winLeftPx + (int)Math.Round(_lastBarLeft * sc), w = (int)Math.Round(_lastBarW * sc);
+            int t = _winTopPx + (int)Math.Round(BarTop * sc), h = (int)Math.Round(BarHeight * sc);
+            return new PxRect(l, t, l + w, t + h);
         }
 
         public void Teardown()
@@ -679,7 +703,7 @@ namespace McBar.Dock
         private void UpdateGhost()
         {
             var it = _pressItem;
-            if (it == null || !_dragging || !IsPulledOut(it))
+            if (it == null || !_dragging || !IsPulledOut(it) || it.Kind == DockItemKind.Trash)
             {
                 _ghost?.Cancel();
                 _ghost = null;
@@ -818,7 +842,7 @@ namespace McBar.Dock
                 }
                 double left = cx + lefts[i];
                 double extraUp = 0, extraScale = 1, opacity = it.Removing ? Math.Clamp(cur[i] / 40.0, 0, 1) : 1;
-                if (_dragging && it == _pressItem)
+                if (_dragging && it == _pressItem && it.Kind != DockItemKind.Trash) // 1.9.78: la papelera no sigue al mouse: se tumba en su lugar
                 {
                     left = _dragPos.X - cur[i] / 2;
                     extraUp = Math.Max(0, _pressPoint.Y - _dragPos.Y);
@@ -875,7 +899,7 @@ namespace McBar.Dock
             if (_dropTrash != null && _items.Contains(_dropTrash)) { labelFor = _dropTrash; labelText = TrashDropLabel; }
             else if (_dragTrash != null && _dragging && _pressItem != null && _items.Contains(_dragTrash))
             { labelFor = _dragTrash; labelText = ClosesOnDrag(_pressItem) ? "Cerrar app" : "Quitar del Dock"; }
-            else if (_pressItem != null && IsPulledOut(_pressItem)) { if (_ghost == null) { labelFor = _pressItem; labelText = ClosesOnDrag(_pressItem) ? "Cerrar app" : "Quitar del Dock"; } }
+            else if (_pressItem != null && _pressItem.Kind != DockItemKind.Trash && IsPulledOut(_pressItem)) { if (_ghost == null) { labelFor = _pressItem; labelText = ClosesOnDrag(_pressItem) ? "Cerrar app" : "Quitar del Dock"; } }
             else if (_hoverItem != null && !_dragging && !_menuOpen && _hover && _hoverItem.Kind != DockItemKind.Separator && !_hoverItem.Removing)
             { labelFor = _hoverItem; labelText = _hoverItem.Name; }
 
@@ -961,7 +985,12 @@ namespace McBar.Dock
             {
                 if (!_dragging && (Math.Abs(p.X - _pressPoint.X) > 6 || Math.Abs(p.Y - _pressPoint.Y) > 6) && CanDrag(_pressItem))
                     _dragging = true;
-                if (_dragging)
+                if (_dragging && _pressItem.Kind == DockItemKind.Trash)
+                {
+                    _dragPos = p;
+                    UpdateTrashDrag(); // 1.9.78
+                }
+                else if (_dragging)
                 {
                     _dragPos = p;
                     // 1.9.11: un ícono del Dock arrastrado encima de la Papelera → cartel y, al soltar, se quita
@@ -1003,13 +1032,21 @@ namespace McBar.Dock
             _pulledSince = DateTime.MaxValue;
             _pressItem = null;
             _dragging = false;
-            SetTrashOpen(false); // 1.9.72: terminó el arrastre: cerrar la tapa
+            if (item?.Kind != DockItemKind.Trash) SetTrashOpen(false); // 1.9.72: terminó el arrastre: cerrar la tapa (la papelera la maneja EndTrashDrag)
             if (Stage.IsMouseCaptured) Stage.ReleaseMouseCapture();
             // 1.4.1: la nubecita la hace el fantasma donde se soltó (en cualquier lugar de la pantalla)
             var ghost = _ghost;
             _ghost = null;
             if (ghost != null && pulledOut) ghost.Poof(); else ghost?.Cancel();
             if (item == null) return;
+
+            if (wasDragging && item.Kind == DockItemKind.Trash) // 1.9.78: la papelera no se quita ni se reordena
+            {
+                EndTrashDrag(item, empty: pulledOut);
+                if (!Stage.IsMouseOver && !_menuOpen) { _hover = false; _hoverItem = null; if (AutoHide) _hideTimer.Start(); }
+                EnsureAnimating();
+                return;
+            }
 
             var mergeOnto = _mergeReady && !pulledOut ? _mergeTarget : null; // 1.8.3
             ClearMerge();
@@ -1045,7 +1082,59 @@ namespace McBar.Dock
         }
 
         private static bool CanDrag(DockItem item) =>
-            item.Kind != DockItemKind.Separator && (item.IsStack || ClosesOnDrag(item) || (item.IsPinned && (item.Kind == DockItemKind.App || item.Kind == DockItemKind.Launchpad || item.Kind == DockItemKind.AppFolder)));
+            item.Kind != DockItemKind.Separator && (item.IsStack || ClosesOnDrag(item) || item.Kind == DockItemKind.Trash || (item.IsPinned && (item.Kind == DockItemKind.App || item.Kind == DockItemKind.Launchpad || item.Kind == DockItemKind.AppFolder)));
+
+        // ---------- 1.9.78: la Papelera se arrastra ----------
+        // Fuera del Dock se tumba; al soltarla afuera vacía la papelera y vuelve a su lugar. Adentro, solo vuelve.
+        private bool _trashTipped;
+
+        /// <summary>Mientras se arrastra la papelera: se tumba al salir del Dock y se endereza al volver.</summary>
+        private void UpdateTrashDrag()
+        {
+            var t = _pressItem;
+            if (t == null) return;
+            bool outside = IsPulledOut(t);
+            if (outside == _trashTipped) return;
+            _trashTipped = outside;
+            t.View.Trash?.SetTilt(outside, bouncy: !outside);
+            t.View.Trash?.SetOpen(outside);
+        }
+
+        /// <summary>Al soltar la papelera. Afuera: se vacía (con la tapa abierta y tumbada) y vuelve a su lugar al terminar.</summary>
+        private void EndTrashDrag(DockItem t, bool empty)
+        {
+            _trashTipped = false;
+            var view = t.View.Trash;
+            if (!empty)
+            {
+                view?.SetTilt(false, bouncy: true);
+                view?.SetOpen(false);
+                return;
+            }
+            bool emptied = false, paused = false, back = false;
+            void Back()
+            {
+                if (back || !emptied || !paused) return;
+                back = true;
+                view?.SetTilt(false, bouncy: true);
+                view?.SetOpen(false);
+            }
+            var pour = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(700) };
+            pour.Tick += (_, _) => { pour.Stop(); paused = true; Back(); };
+            pour.Start();
+            // tope: si ya había un vaciado en curso, EmptyRecycleBinAsync no avisa; que la papelera no quede tumbada
+            var safety = new DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
+            safety.Tick += (_, _) => { safety.Stop(); emptied = true; Back(); };
+            safety.Start();
+            SystemInfo.EmptyRecycleBinAsync(Dispatcher, () =>
+            {
+                safety.Stop();
+                emptied = true;
+                _trashFull = false;
+                if (_items.Contains(t)) LoadIcon(t);
+                Back();
+            });
+        }
 
         /// <summary>Cierra la app soltada fuera del Dock: nubecita y se les pide cerrar a todas sus ventanas.</summary>
         private void CloseByDrag(DockItem item)
