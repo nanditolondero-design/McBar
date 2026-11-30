@@ -113,6 +113,8 @@ namespace McBar.Core
         public bool JellyMode { get; set; } = false;
         /// <summary>1.9.72: papelera animada en el Dock (tapa que se abre al acercar un archivo).</summary>
         public bool AnimatedTrash { get; set; } = true;
+        /// <summary>1.9.74: "modo gota": gotas pegadas a los bordes que siguen el mouse; al tocarlas abren la isla (arriba) y el Dock (abajo).</summary>
+        public bool DropletMode { get; set; } = false;
         public bool IslandVolume { get; set; } = true;
         public bool IslandBattery { get; set; } = true;
         public bool IslandNotifications { get; set; } = true;

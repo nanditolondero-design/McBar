@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.9.74 — 29/11/2026 (modo gota, primera versión experimental)
+- **Modo gota** (Preferencias → Dock, apagado de fábrica — es una primera versión para probar): aparecen **dos gotas líquidas** pegadas a los bordes, una arriba y una abajo. En reposo quedan quietas en el centro del borde; cuando **acercás el mouse** al borde, la gota se **corre hacia el cursor** (como un imán de agua) y **crece**. Al **tocar la gota de arriba** se muestra/oculta la isla o barra de arriba; al tocar la de **abajo**, el Dock. Mientras tanto, la barra/isla y el Dock normales quedan escondidos. Las gotas dejan pasar los clics salvo cuando el cursor está justo encima.
+- Es una **base para iterar**: el "estirarse como gota de verdad" (teardrop líquido) y que la isla salga **centrada y pegada arriba** saliendo de la gota los afino en las próximas, según cómo la veas.
+- **Texto de pantalla nuevo** (Preferencias → Dock): "Modo gota (experimental): gotas en los bordes que siguen el mouse; tocalas para abrir la isla arriba y el Dock abajo".
+
 ## 1.9.73 — 29/11/2026 (papelera más realista)
 - La **papelera animada** ahora se ve más realista: un bote metálico con volumen (gradientes que dan la curva del cilindro, boca elíptica oscura, tapa con relieve y manija, sombra en el piso), en vez del dibujo plano anterior. Las animaciones (abrir al acercar un archivo, quedar "llena" con la tapa a medio cerrar) son las mismas.
 - El interruptor que antes decía "Modo gota" pasa a llamarse **"Animación con rebote (gelatina)"**: era el rebote al expandir. El nombre "modo gota" queda para el modo de gotas que siguen el mouse (en camino).

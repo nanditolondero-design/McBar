@@ -36,6 +36,7 @@ namespace McBar
         internal static ShellHook? Hook { get; private set; }
 
         public static List<DockWindow> Docks { get; } = new List<DockWindow>();
+        public static List<Native.DropletWindow> Droplets { get; } = new List<Native.DropletWindow>(); // 1.9.74: modo gota
         public static List<MenuBarWindow> MenuBars { get; } = new List<MenuBarWindow>();
         internal static List<IslandWindow> Islands { get; } = new List<IslandWindow>();
         /// <summary>El Dock del monitor principal (para "Agregar al Dock" desde el Launchpad).</summary>
@@ -326,6 +327,9 @@ namespace McBar
         // ================== Monitores ==================
 
         /// <summary>Crea (o vuelve a crear) una barra de menú y un Dock por monitor, según los ajustes.</summary>
+        /// <summary>1.9.74: fuerza reconstruir barras/isla/Dock/gotas (por ejemplo al prender/apagar el modo gota).</summary>
+        public static void RebuildLayout() { _lastLayoutKey = ""; BuildMonitors(); }
+
         private static void BuildMonitors()
         {
             var s = SettingsStore.Current;
@@ -336,6 +340,8 @@ namespace McBar
             if (key == _lastLayoutKey && Docks.Count > 0) { UpdateWorkAreas(); return; }
             _lastLayoutKey = key;
 
+            foreach (var dp in Droplets) { try { dp.Teardown(); } catch { } } // 1.9.74
+            Droplets.Clear();
             foreach (var d in Docks) { try { d.Teardown(); d.Close(); } catch { } }
             foreach (var mb in MenuBars) { try { mb.Teardown(); mb.Close(); } catch { } }
             foreach (var isl in Islands) { try { isl.Teardown(); isl.Close(); } catch { } }
@@ -371,6 +377,7 @@ namespace McBar
                     d.Show();
                 }
             }
+            ApplyDroplets(monitors); // 1.9.74: modo gota
             UpdateWorkAreas();
             ApplyFullscreen();
         }
@@ -579,6 +586,49 @@ namespace McBar
                 finally { HangWatch.Mark(null); }
             };
             _watchdog.Start();
+        }
+
+        // ================== Modo gota (1.9.74) ==================
+
+        /// <summary>Crea (o saca) las gotas de los bordes. En modo gota, la barra/isla y el Dock del monitor primario
+        /// arrancan escondidos; cada gota los muestra/oculta al tocarla.</summary>
+        private static void ApplyDroplets(List<MonitorInfo> monitors)
+        {
+            foreach (var dp in Droplets) { try { dp.Teardown(); } catch { } }
+            Droplets.Clear();
+            if (!SettingsStore.Current.DropletMode || monitors.Count == 0) return;
+            var m = monitors.FirstOrDefault(x => x.Primary) ?? monitors[0];
+            // esconder la barra/isla y el Dock normales de ese monitor
+            foreach (var mb in MenuBars) if (mb.Monitor.Device == m.Device) mb.SetVisible(false);
+            foreach (var isl in Islands) if (isl.Monitor.Device == m.Device) isl.SetVisible(false);
+            var dock = Docks.FirstOrDefault(x => x.Monitor.Device == m.Device);
+            dock?.Hide();
+            try
+            {
+                var top = new Native.DropletWindow(m, true, () => ToggleTopPanel(m.Device));
+                top.Show(); Droplets.Add(top);
+                if (dock != null)
+                {
+                    var bot = new Native.DropletWindow(m, false, () => ToggleDockPanel(m.Device));
+                    bot.Show(); Droplets.Add(bot);
+                }
+            }
+            catch (Exception ex) { Log.Write("Modo gota: " + ex.Message); }
+        }
+
+        private static void ToggleTopPanel(string device)
+        {
+            var isl = Islands.FirstOrDefault(x => x.Monitor.Device == device);
+            if (isl != null) { isl.SetVisible(!isl.IsVisible); return; }
+            var mb = MenuBars.FirstOrDefault(x => x.Monitor.Device == device);
+            mb?.SetVisible(mb.IsVisible != true);
+        }
+
+        private static void ToggleDockPanel(string device)
+        {
+            var d = Docks.FirstOrDefault(x => x.Monitor.Device == device);
+            if (d == null) return;
+            if (d.IsVisible) d.Hide(); else d.Show();
         }
 
         /// <summary>Vuelve a poner arriba de todo la barra/isla y el Dock (por si otra ventana "siempre visible" los tapó).</summary>
