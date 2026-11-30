@@ -215,13 +215,30 @@ namespace McBar.Native
         public static void ToggleZoom(IntPtr hwnd) { if (hwnd != IntPtr.Zero) Win32.ShowWindow(hwnd, Win32.IsZoomed(hwnd) ? Win32.SW_RESTORE : Win32.SW_MAXIMIZE); }
         public static void Close(IntPtr hwnd) { if (hwnd != IntPtr.Zero) Win32.PostMessage(hwnd, Win32.WM_CLOSE, IntPtr.Zero, IntPtr.Zero); }
 
+        /// <summary>
+        /// 1.9.76: título de la ventana. Se lo pide con SendMessageTimeout (100 ms, sin esperar a una ventana colgada):
+        /// GetWindowText/GetWindowTextLength le mandan un mensaje a la otra app y, si está ocupada o trabada (abriéndose,
+        /// por ejemplo), la interfaz de McBar se quedaba esperando (se colgaba al abrir un menú con el botón derecho).
+        /// </summary>
         public static string GetTitle(IntPtr hwnd)
         {
-            int len = Win32.GetWindowTextLength(hwnd);
-            if (len <= 0) return string.Empty;
-            var sb = new StringBuilder(len + 1);
-            Win32.GetWindowText(hwnd, sb, sb.Capacity);
-            return sb.ToString();
+            try
+            {
+                Win32.SendMessageTimeout(hwnd, 0x000E /*WM_GETTEXTLENGTH*/, IntPtr.Zero, IntPtr.Zero, Win32.SMTO_ABORTIFHUNG, 100, out var lenPtr);
+                int len = (int)lenPtr.ToInt64();
+                if (len <= 0 || len > 4096) return string.Empty;
+                var sb = new StringBuilder(len + 1);
+                Win32.SendMessageTimeoutBuilder(hwnd, 0x000D /*WM_GETTEXT*/, (IntPtr)sb.Capacity, sb, Win32.SMTO_ABORTIFHUNG, 100, out _);
+                return sb.ToString();
+            }
+            catch { return string.Empty; }
+        }
+
+        /// <summary>1.9.76: ¿la ventana tiene título? (con tiempo máximo, ver GetTitle).</summary>
+        public static bool HasTitle(IntPtr hwnd)
+        {
+            Win32.SendMessageTimeout(hwnd, 0x000E, IntPtr.Zero, IntPtr.Zero, Win32.SMTO_ABORTIFHUNG, 100, out var lenPtr);
+            return lenPtr.ToInt64() > 0;
         }
 
         public static string GetClass(IntPtr hwnd)

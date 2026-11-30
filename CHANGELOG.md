@@ -1,5 +1,8 @@
 # Cambios
 
+## 1.9.76 — 29/11/2026 (menús con el botón derecho)
+- Posible causa del cuelgue al abrir menús con el botón derecho: para armar el menú de un ícono del Dock se le pedía el título a cada ventana de la app con GetWindowText, que le manda un mensaje a la otra app y espera; si esa app estaba ocupada o trabada (abriéndose, por ejemplo), McBar se quedaba esperando. Ahora el título se pide con un tiempo máximo de 100 ms (SendMessageTimeout). Lo mismo para la comprobación de "ventana con título" que se hace con cada ventana nueva.
+
 ## 1.9.75 — 29/11/2026 (arreglo de compilación)
 - La 1.9.74 no compilaba: "App.Droplets" era público pero el tipo DropletWindow es interno (error CS0053). Ahora es interno.
 

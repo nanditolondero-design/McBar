@@ -188,7 +188,7 @@ namespace McBar.Core
             if ((ex & Win32.WS_EX_TOOLWINDOW) != 0) return false;
             if ((ex & Win32.WS_EX_NOACTIVATE) != 0 && !appWindow) return false;
             if (Win32.DwmGetWindowAttribute(h, Win32.DWMWA_CLOAKED, out int cloaked, 4) == 0 && cloaked != 0) return false;
-            if (Win32.GetWindowTextLength(h) == 0) return false;
+            if (!WindowOps.HasTitle(h)) return false; // 1.9.76: con tiempo máximo (una ventana trabada no cuelga a McBar)
             Win32.GetWindowThreadProcessId(h, out var pid);
             if (pid == _ownPid) return false;
             return true;
