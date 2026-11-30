@@ -512,9 +512,11 @@ namespace McBar.MenuBar
 
         private void AnimateSize(double w, double h)
         {
-            // 1.9.43: resorte más suave (rebote chico y un poco más de duración) para que se sienta más fluido.
-            var ease = new BackEase { Amplitude = 0.1, EasingMode = EasingMode.EaseOut };
-            var dur = TimeSpan.FromMilliseconds(470);
+            // 1.9.43: resorte más suave (rebote chico). 1.9.72: en "modo gota" el rebote es grande (tipo gelatina).
+            bool jelly = SettingsStore.Current.JellyMode;
+            var ease = new BackEase { Amplitude = jelly ? 0.5 : 0.1, EasingMode = EasingMode.EaseOut };
+            var dur = TimeSpan.FromMilliseconds(jelly ? 560 : 470);
+            double margin = jelly ? 1.18 : 1.08; // más lugar para que el rebote no se recorte
             w = Math.Min(w, Width - 12);
             // 1.5.0: durante la animación la forma de la ventana queda FIJA (la más grande entre antes y después,
             // con margen para el rebote) en vez de recalcularse en cada cuadro: cambiar la forma 60 veces por
@@ -522,7 +524,7 @@ namespace McBar.MenuBar
             int id = ++_sizeAnimId;
             _sizeAnim = true;
             double cw = _pill.ActualWidth > 0 ? _pill.ActualWidth : _pill.Width, ch = _pill.ActualHeight > 0 ? _pill.ActualHeight : _pill.Height;
-            SetShapeFor(Math.Min(Width - 4, Math.Max(cw, w) * 1.08 + 8), Math.Max(ch, h) * 1.08 + 6, Math.Min(Math.Min(ch, h) / 2, 26));
+            SetShapeFor(Math.Min(Width - 4, Math.Max(cw, w) * margin + 8), Math.Max(ch, h) * margin + 6, Math.Min(Math.Min(ch, h) / 2, 26));
             var aw = new DoubleAnimation(w, dur) { EasingFunction = ease };
             aw.Completed += (_, _) =>
             {

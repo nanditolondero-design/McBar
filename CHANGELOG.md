@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.9.72 — 29/11/2026 (papelera animada + modo gota)
+- **Papelera animada** (Preferencias → Dock, activada de fábrica): la papelera ahora es un tacho dibujado por McBar. Está **cerrado** cuando está vacía; al **acercarle un archivo** (o arrastrar un ícono del Dock a la papelera) **se abre la tapa** con un rebote tipo gota; cuando tiene cosas queda **"llena"**, con la tapa a medio cerrar y un papel asomando. Se puede apagar y volver al ícono de siempre de Windows.
+- **Modo gota / gelatina** (Preferencias → Dock, apagado de fábrica): la **isla**, los **paneles de la barra de arriba** y el **Dock** se expanden con un rebote elástico (squash & stretch), como una gota de agua que se estira y vuelve. La isla y los paneles entran con más rebote; los íconos del Dock usan un resorte sub-amortiguado que "rebota" al agrandarse. (No usa efectos de GPU, así que no afecta la memoria gráfica.)
+- **Textos de pantalla nuevos** (Preferencias → Dock): "Papelera animada (la tapa se abre al acercar un archivo)" y "Modo gota: la isla, la barra y el Dock se expanden como gelatina".
+
 ## 1.9.71 — 29/11/2026 (fuga de recursos: los reinicios por "memoria gráfica")
 - **McBar se quedaba sin memoria gráfica y se reiniciaba solo cada tanto.** En tu registro se veía que los "identificadores" (handles) subían sin parar (de ~1500 a ~2700 en hora y media) hasta que Windows no podía más. La causa: al revisar las apps de la bandeja (cada ~5 s, por cada app) se creaba un objeto del sistema que **no se liberaba**, y se iban acumulando. Ahora se libera enseguida. Con eso el consumo deja de crecer y no debería volver a reiniciarse por esto.
 - Si aun así vuelve a pasar (puede ser el driver de video), queda el respaldo de **Preferencias → Diagnóstico → "Dibujar sin la placa de video"**.

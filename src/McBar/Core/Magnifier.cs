@@ -127,6 +127,20 @@ namespace McBar.Core
         /// (arranca y frena suave, sin tirón al empezar como el acercamiento exponencial). Guarda la velocidad en
         /// <paramref name="velocity"/>. <paramref name="omega"/> mayor = más rápido.
         /// </summary>
+        /// <summary>1.9.72: resorte SUB-amortiguado (rebota alrededor del objetivo) para el "modo gota / gelatina".
+        /// zeta &lt; 1 = rebote (0.3 ≈ bien elástico). dt se parte para que no explote con cuadros largos.</summary>
+        public static double Spring(double current, ref double velocity, double target, double dtSeconds, double omega = 18, double zeta = 0.32)
+        {
+            double dt = Math.Min(dtSeconds, 0.05);
+            double k = omega * omega;        // rigidez
+            double c = 2 * zeta * omega;     // amortiguación
+            double accel = -k * (current - target) - c * velocity;
+            velocity += accel * dt;
+            double v = current + velocity * dt;
+            if (Math.Abs(target - v) < 0.2 && Math.Abs(velocity) < 2) { velocity = 0; return target; }
+            return v;
+        }
+
         public static double SmoothDamp(double current, ref double velocity, double target, double dtSeconds, double omega = 16)
         {
             double x = omega * dtSeconds;

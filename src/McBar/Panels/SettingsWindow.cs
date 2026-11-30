@@ -141,6 +141,9 @@ namespace McBar.Panels
             dock.Children.Add(Segment("Forma de los íconos", new[] { ("none", "Original"), ("mac", "Como en Mac") },
                 s.IconShape, v => { s.IconShape = v; Changed(); }));
             dock.Children.Add(IconPackRow(s));
+            // 1.9.72: papelera animada y modo gota
+            dock.Children.Add(Switch("Papelera animada (la tapa se abre al acercar un archivo)", s.AnimatedTrash, v => { s.AnimatedTrash = v; foreach (var d in App.Docks) d.RefreshIcons(); }));
+            dock.Children.Add(Switch("Modo gota: la isla, la barra y el Dock se expanden como gelatina", s.JellyMode, v => s.JellyMode = v));
             dock.Children.Add(MacIconsBox(s)); // 1.4.0
             var restore = new Button { Content = "Volver a poner la Papelera y Descargas", Margin = new Thickness(0, 10, 0, 4), HorizontalAlignment = HorizontalAlignment.Left };
             restore.SetResourceReference(StyleProperty, "McButton");

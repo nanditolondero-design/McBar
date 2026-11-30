@@ -60,6 +60,7 @@ namespace McBar.Dock
         private static readonly Brush HitBrush = CreateHitBrush();
         public DockItem Item { get; }
         public Image Icon { get; } = new Image();
+        public TrashCan? Trash { get; private set; } // 1.9.72: papelera animada (en vez de la imagen del shell)
         public System.Windows.Shapes.Ellipse Dot { get; } = new System.Windows.Shapes.Ellipse();
         private readonly System.Windows.Shapes.Rectangle? _line;
         private readonly ScaleTransform _scale = new ScaleTransform(1, 1);
@@ -105,6 +106,26 @@ namespace McBar.Dock
             RenderOptions.SetBitmapScalingMode(Icon, BitmapScalingMode.HighQuality);
             Icon.Stretch = Stretch.Uniform;
             Children.Add(Icon);
+        }
+
+        /// <summary>1.9.72: usa el tacho animado en lugar de la imagen del shell (papelera animada).</summary>
+        public TrashCan UseTrashCan()
+        {
+            if (Trash == null)
+            {
+                Trash = new TrashCan { IsHitTestVisible = false };
+                Children.Add(Trash);
+            }
+            Icon.Visibility = Visibility.Collapsed;
+            Trash.Visibility = Visibility.Visible;
+            return Trash;
+        }
+
+        /// <summary>Vuelve a la imagen normal del shell (si se apaga la papelera animada).</summary>
+        public void UseShellIcon()
+        {
+            if (Trash != null) Trash.Visibility = Visibility.Collapsed;
+            Icon.Visibility = Visibility.Visible;
         }
 
         /// <summary>1.8.3: marca la app/carpeta sobre la que se va a soltar otra para armar una carpeta.</summary>

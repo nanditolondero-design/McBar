@@ -372,6 +372,20 @@ namespace McBar.MenuBar
             TrayButton.Tag = "open";
             popup.Closed += (_, _) => TrayButton.Tag = null;
             popup.IsOpen = true;
+            JellyPopIn(border); // 1.9.72: en modo gota, el panel entra con un rebote (tipo gelatina)
+        }
+
+        /// <summary>1.9.72: entrada con rebote elástico (modo gota) para un panel que se despliega desde la barra.</summary>
+        internal static void JellyPopIn(FrameworkElement panel)
+        {
+            if (!Core.SettingsStore.Current.JellyMode) return;
+            var sc = new System.Windows.Media.ScaleTransform(0.86, 0.72);
+            panel.RenderTransformOrigin = new Point(0.5, 0);
+            panel.RenderTransform = sc;
+            var ease = new System.Windows.Media.Animation.BackEase { Amplitude = 0.5, EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
+            var dur = TimeSpan.FromMilliseconds(520);
+            sc.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty, new System.Windows.Media.Animation.DoubleAnimation(1, dur) { EasingFunction = ease });
+            sc.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty, new System.Windows.Media.Animation.DoubleAnimation(1, dur) { EasingFunction = ease });
         }
 
         // ================== Clima ==================

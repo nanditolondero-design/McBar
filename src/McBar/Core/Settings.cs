@@ -109,6 +109,10 @@ namespace McBar.Core
         public string IslandSize { get; set; } = "normal";
         public bool IslandShowDate { get; set; } = false;
         public bool IslandGlow { get; set; } = false;
+        /// <summary>1.9.72: modo gota / gelatina: la isla, la barra y el Dock se expanden con rebote elástico (squash & stretch).</summary>
+        public bool JellyMode { get; set; } = false;
+        /// <summary>1.9.72: papelera animada en el Dock (tapa que se abre al acercar un archivo).</summary>
+        public bool AnimatedTrash { get; set; } = true;
         public bool IslandVolume { get; set; } = true;
         public bool IslandBattery { get; set; } = true;
         public bool IslandNotifications { get; set; } = true;

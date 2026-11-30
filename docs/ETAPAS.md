@@ -1,5 +1,8 @@
 # Etapas
 
+## 1.9.72 (29/11/2026)
+Dos features. (1) Papelera animada: `Dock/TrashCan.cs` (Viewbox+Canvas, cuerpo+rayitas+papel+tapa con `RotateTransform` bisagra izquierda; `SetFull`/`SetOpen` animan el ángulo con BackEase y un squash del cuerpo). `DockItemView.UseTrashCan()/UseShellIcon()`. `DockWindow.LoadIcon` case Trash usa el tacho si `S.AnimatedTrash`; `SetTrashOpen` cableado en Window_DragOver/DragLeave/Window_Drop (archivo) y en el drag de ícono (TrashUnder) + fin de drag. `RefreshTrashIfChanged`→`SetFull`. (2) Modo gota (`S.JellyMode`): `Magnifier.Spring` (resorte sub-amortiguado zeta<1) usado por el Dock cuando JellyMode; `IslandWindow.AnimateSize` sube la amplitud del BackEase y el margen de forma; `MenuBarContent.JellyPopIn` da entrada con rebote a los paneles de la barra. Settings `JellyMode`(false)/`AnimatedTrash`(true) + 2 switches en Preferencias→Dock.
+
 ## 1.9.71 (29/11/2026)
 Fuga de handles: `TrayHost.NameByPid` hacía `Process.GetProcessById(pid).ProcessName` sin liberar el `Process` (cada uno retiene un SafeProcessHandle hasta el finalizador). Como `AnnounceMissing` lo llama por cada app recordada (~17) cada ~5 s, los handles crecían de forma monótona (visto en el log: identificadores 1521→2675 en ~90 min) hasta disparar OutOfMemory en la composición (MIL) y el auto-reinicio de 1.9.47. Ahora `using var p = …`. `ExeOf` (OpenProcess+CloseHandle, cacheado), el loop de `Installer.CloseOtherInstances` (Dispose en finally) y `KnownTrayApps` (using RegistryKey) ya liberaban bien.
 

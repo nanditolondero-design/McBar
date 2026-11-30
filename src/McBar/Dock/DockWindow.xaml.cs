@@ -149,7 +149,7 @@ namespace McBar.Dock
             SizeChanged += (_, _) => EnsureAnimating();
             DragOver += Window_DragOver;
             DragEnter += (_, _) => { _hideTimer.Stop(); if (_hidden) { _hidden = false; } _hover = true; EnsureAnimating(); }; // 1.4.1
-            DragLeave += (_, _) => { _hover = false; _dropTrash = null; _springHwnd = IntPtr.Zero; _springTimer.Stop(); EnsureAnimating(); if (AutoHide) _hideTimer.Start(); };
+            DragLeave += (_, _) => { _hover = false; _dropTrash = null; SetTrashOpen(false); _springHwnd = IntPtr.Zero; _springTimer.Stop(); EnsureAnimating(); if (AutoHide) _hideTimer.Start(); };
             // 1.9.14: resorte del Dock (traer la ventana al frente al dejar el archivo un momento sobre su ícono)
             _springTimer.Tick += (_, _) => { _springTimer.Stop(); if (_springHwnd != IntPtr.Zero && Win32.IsWindow(_springHwnd)) { if (Win32.IsIconic(_springHwnd)) Win32.ShowWindow(_springHwnd, Win32.SW_RESTORE); WindowOps.Activate(_springHwnd); } };
             Drop += Window_Drop;
@@ -394,6 +394,17 @@ namespace McBar.Dock
         /// </summary>
         private bool _trashFull;
         private bool _trashChecking;
+        private bool _trashOpen;
+        /// <summary>1.9.72: abre/cierra la tapa del tacho animado (al acercar un archivo o arrastrar algo a la papelera).</summary>
+        private void SetTrashOpen(bool open)
+        {
+            if (_trashOpen == open) return;
+            _trashOpen = open;
+            if (!S.AnimatedTrash) return;
+            var t = _items.FirstOrDefault(i => i.Kind == DockItemKind.Trash && !i.Removing);
+            t?.View.Trash?.SetOpen(open);
+        }
+
         public void RefreshTrashIfChanged()
         {
             if (SystemInfo.RecycleBusy || _trashChecking) return;
@@ -446,11 +457,19 @@ namespace McBar.Dock
                     if (dl != null) IconLoader.Request(dl, px, img => it.View.SetIcon(img));
                     break;
                 case DockItemKind.Trash:
-                    // 1.9.67: NO consultar la papelera acá (SHQueryRecycleBin en la interfaz la colgaba si era grande o
-                    // estaba en un disco lento). El ícono (llena/vacía) lo da el shell por su nombre; el estado para el menú
-                    // lo mantiene al día RefreshTrashIfChanged en segundo plano.
-                    IconLoader.Forget(TrashParsingName);
-                    IconLoader.Request(TrashParsingName, px, img => it.View.SetIcon(img));
+                    // 1.9.72: papelera animada (tacho dibujado por McBar). Si está apagada, el ícono normal del shell.
+                    if (S.AnimatedTrash)
+                    {
+                        it.View.UseTrashCan().SetFull(_trashFull);
+                    }
+                    else
+                    {
+                        it.View.UseShellIcon();
+                        // 1.9.67: NO consultar la papelera acá (SHQueryRecycleBin en la interfaz la colgaba si era grande o
+                        // estaba en un disco lento). El ícono (llena/vacía) lo da el shell por su nombre.
+                        IconLoader.Forget(TrashParsingName);
+                        IconLoader.Request(TrashParsingName, px, img => it.View.SetIcon(img));
+                    }
                     RefreshTrashIfChanged();
                     break;
                 case DockItemKind.Folder:
@@ -722,7 +741,10 @@ namespace McBar.Dock
             for (int i = 0; i < n; i++)
             {
                 var it = items[i];
-                double v = Magnifier.SmoothDamp(it.CurrentSize, ref it.SizeVelocity, targets[i], dt, mouse != null ? 24 : 15); // 1.9.43: resorte suave
+                // 1.9.72: en "modo gota" los íconos usan un resorte sub-amortiguado (rebotan, tipo gelatina).
+                double v = S.JellyMode
+                    ? Magnifier.Spring(it.CurrentSize, ref it.SizeVelocity, targets[i], dt, mouse != null ? 26 : 20, 0.3)
+                    : Magnifier.SmoothDamp(it.CurrentSize, ref it.SizeVelocity, targets[i], dt, mouse != null ? 24 : 15); // 1.9.43: resorte suave
                 if (v != targets[i]) moving = true;
                 it.CurrentSize = v;
                 cur[i] = v;
@@ -944,6 +966,7 @@ namespace McBar.Dock
                     _dragPos = p;
                     // 1.9.11: un ícono del Dock arrastrado encima de la Papelera → cartel y, al soltar, se quita
                     _dragTrash = TrashUnder(p, _pressItem);
+                    SetTrashOpen(_dragTrash != null); // 1.9.72: tapa abierta al arrastrar un ícono a la papelera
                     if (_dragTrash != null) ClearMerge();
                     else if (!UpdateMerge(p)) ReorderWhileDragging(p); // 1.8.3: dejarla encima de otra arma una carpeta
                     UpdateGhost();
@@ -980,6 +1003,7 @@ namespace McBar.Dock
             _pulledSince = DateTime.MaxValue;
             _pressItem = null;
             _dragging = false;
+            SetTrashOpen(false); // 1.9.72: terminó el arrastre: cerrar la tapa
             if (Stage.IsMouseCaptured) Stage.ReleaseMouseCapture();
             // 1.4.1: la nubecita la hace el fantasma donde se soltó (en cualquier lugar de la pantalla)
             var ghost = _ghost;
@@ -2097,6 +2121,7 @@ namespace McBar.Dock
             var p = e.GetPosition(Stage);
             // 1.9.7: archivo arrastrado encima de la Papelera → cartel "Mover a la Papelera"
             _dropTrash = e.Data.GetDataPresent(DataFormats.FileDrop) ? TrashUnder(p, null) : null; // 1.9.11: con margen
+            SetTrashOpen(_dropTrash != null); // 1.9.72: tapa abierta cuando el archivo está sobre la papelera
             // 1.9.14: resorte (como la barra de Windows): parar un archivo sobre el ícono de una app abierta trae
             // su ventana al frente para soltarlo adentro.
             if (e.Data.GetDataPresent(DataFormats.FileDrop) && _dropTrash == null)
@@ -2127,6 +2152,7 @@ namespace McBar.Dock
         private void Window_Drop(object sender, DragEventArgs e)
         {
             _springTimer.Stop(); _springHwnd = IntPtr.Zero;
+            SetTrashOpen(false); // 1.9.72: se soltó: cerrar la tapa (si cayó en la papelera, RefreshTrashIfChanged la deja "llena")
             _dropTrash = null;
             // 0.4.3: app arrastrada desde el Launchpad
             if (e.Data.GetDataPresent(McBar.Panels.LaunchpadWindow.DockPinFormat) && e.Data.GetData(McBar.Panels.LaunchpadWindow.DockPinFormat) is string pin)
