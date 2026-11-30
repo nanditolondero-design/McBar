@@ -1,3 +1,17 @@
+## 1.9.93 — 30/11/2026 (corta el bucle de íconos del escritorio)
+- Los íconos del escritorio ya no se bajan cada ~10 s. El log mostraba "2 bajados 26 px" sin parar: el Explorador los volvía a subir y McBar los bajaba de nuevo. Ahora se acomodan solo después de un cambio del área de trabajo.
+- Limitación que sigue: mientras el área de trabajo no reserve la barra de arriba, los íconos pueden quedar debajo de ella. Eso se resuelve con la etapa 12 (ManagedShell).
+- Versión 1.9.93.
+## 1.9.92 — 30/11/2026 (menos repintado al acomodar el área de trabajo)
+- `WorkArea.Verify`: una corrección que no es de la barra de arriba ya no avisa a todas las ventanas ni reacomoda las maximizadas. Antes cada corrección repintaba todo el escritorio.
+- Parcial: los íconos del escritorio y las ventanas maximizadas siguen sin respetar la barra de arriba en Windows 11. La solución de fondo es la etapa 12 (ManagedShell).
+- Versión 1.9.92.
+## 1.9.91 — 30/11/2026 (menú ordenado, ícono de bandeja quitado)
+- **Ícono de McBar en la bandeja: quitado.** Sus opciones pasaron al menú del botón de McBar: Bandeja, Letras, Notch, Apps de la bandeja e Iniciar con Windows. `Native/McBarTrayIcon.cs` quedó vacío a propósito.
+- **Apps de la bandeja** vive ahora en `Native/TrayMenu.cs`.
+- **Preferencias agrupada** en cinco bloques separados por líneas, en el mismo orden lógico que el menú del botón: General · Barra de menú, Isla dinámica y Dock · Launchpad, Esquinas activas, Teclado, Notificaciones, Widgets y Bandeja · Estilo Mac y Personalización · Instalación y Diagnóstico.
+- Ningún texto cambió. Siguen pendientes de aprobación: "Apps de la bandeja", "(corriendo)" y "(cerrada)".
+- Versión 1.9.91.
 ## 1.9.90 — 30/11/2026 (papelera con ventana, notch)
 - **Ventana arrastrada a la papelera (etapa 8):** si se suelta la ventana activa sobre la papelera del Dock, después de moverla al menos 24 px, se minimiza dentro de la papelera con el efecto genio. Minimiza, no cierra. Los escritorios, las barras y las ventanas maximizadas no cuentan.
 - **Notch (etapa 9):** píldora centrada bajo la barra, con tres páginas: Ahora (hora y fecha), Música (la canción que suena o "Sin música") y Oración (próximo horario o "Sin horarios de oración"). Un clic pasa a la página siguiente. Se abre desde el menú del ícono, ítem "Notch".

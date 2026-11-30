@@ -237,8 +237,10 @@ namespace McBar.Native
                 // vuelve a reservar el lugar, reacomoda ventanas e íconos y el tope "pega", en vez de que McBar
                 // pelee fijando el área a mano (que el Explorador vuelve a deshacer).
                 if (topLost) ReassertBar?.Invoke(m.Device);
+                // 1.9.92: solo si se perdió el lugar de la barra se avisa y se reacomodan las maximizadas. Una corrección
+                // de un borde lateral o inferior ya no repinta todas las ventanas (eso era el pantallazo al acomodarse).
                 Apply(want, notify: topLost);
-                McBar.Core.MaximizedFit.Schedule(new Dictionary<string, PxRect> { [m.Device] = w });
+                if (topLost) McBar.Core.MaximizedFit.Schedule(new Dictionary<string, PxRect> { [m.Device] = w });
             }
         }
 

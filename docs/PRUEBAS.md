@@ -613,3 +613,19 @@ Tema:
 - [ ] Página Música: muestra la canción que suena o "Sin música".
 - [ ] Página Oración: muestra el próximo horario si hay coordenadas de clima; si no, "Sin horarios de oración".
 - [ ] Volver a tocar "Notch": se cierra.
+
+### Versión 1.9.91
+- [ ] Build de GitHub Actions: compila y pasan las pruebas.
+- [ ] No aparece el ícono de McBar junto al reloj.
+- [ ] Menú del botón de McBar: aparecen Bandeja, Letras, Notch, Apps de la bandeja e Iniciar con Windows (tildable). Cada uno abre lo que corresponde.
+- [ ] Preferencias: los bloques están en cinco grupos separados por líneas, en el orden de la lista de ETAPAS. Ningún texto cambió.
+
+### Versión 1.9.92
+- [ ] Build de GitHub Actions: compila y pasan las pruebas.
+- [ ] Al arrancar y al cambiar de ventana, no hay repintado completo de todas las ventanas (antes sí).
+- [ ] Pendiente, esperado: los íconos del escritorio siguen debajo de la barra de arriba (limitación conocida, etapa 12).
+
+### Versión 1.9.93
+- [ ] Build de GitHub Actions: compila y pasan las pruebas.
+- [ ] En el log, "Íconos del escritorio: … bajados" aparece solo al arrancar o tras un cambio de área, no cada 10 s.
+- [ ] Sigue pendiente: los íconos pueden quedar debajo de la barra de arriba (etapa 12).

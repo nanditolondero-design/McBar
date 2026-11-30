@@ -231,7 +231,6 @@ namespace McBar
             if (s.StartWithWindows) SystemInfo.SetStartWithWindows(true);
             SystemInfo.SetFastStartup(s.StartWithWindows && s.FastStartup); // 1.9.1
             if (s.UseOwnTray) StartTray();
-            McBarTrayIcon.Start(); // 1.9.81: ícono propio de McBar en la bandeja
 
             BuildMonitors();
 
@@ -611,7 +610,7 @@ namespace McBar
                     if (_watchdogTicks % 7 == 3) { HangWatch.Mark("Tray.AnnounceMissing"); TrayHost.Current?.AnnounceMissing(); } // ~5 s
                     if (MenuBars.Count > 0) { HangWatch.Mark("MaximizedFit.EnsureTopReserved"); MaximizedFit.EnsureTopReserved(); } // ~0,7 s
                     if (_watchdogTicks % 4 == 0) { HangWatch.Mark("KeepBarsOnTop"); KeepBarsOnTop(); }
-                    if (_watchdogTicks % 14 == 9 && MenuBars.Count > 0) { HangWatch.Mark("DesktopIcons.FitBelowTopBar"); DesktopIcons.FitBelowTopBar(); } // ~10 s
+                    // 1.9.93: ya no se bajan los íconos del escritorio cada 10 s. El Explorador los vuelve a subir y se armaba un bucle (log: "2 bajados 26 px" sin parar). Ahora se hace solo después de un cambio del área de trabajo.
                     if (_watchdogTicks % 5 == 1 && MenuBars.Count > 0) { HangWatch.Mark("MaximizedFit.Sweep"); MaximizedFit.Sweep(); } // ~3,5 s
                     if (_watchdogTicks % 3 == 0) { HangWatch.Mark("RefreshTrashIfChanged"); foreach (var d in Docks) d.RefreshTrashIfChanged(); } // ~2 s
                     // Con "apps por monitor": si una ventana se pasó a otro monitor, actualizar los Docks.
@@ -1255,7 +1254,6 @@ namespace McBar
             if (_cleanedUp) return;
             _cleanedUp = true;
             _watchdog?.Stop();
-            McBarTrayIcon.Stop();
             _glassSampler?.Dispose(); // 1.9.87
             _trashDrop?.Dispose(); // 1.9.90 // 1.9.81
             HangWatch.Stop();

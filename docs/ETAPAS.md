@@ -1,3 +1,19 @@
+## 1.9.93 (30/11/2026)
+**Bucle de íconos del escritorio.** `App.xaml.cs`, tick del vigilante: se quitó `DesktopIcons.FitBelowTopBar()` que corría cada 14 ticks (~10 s). El log de 1.9.92 mostraba el mismo ajuste repetido (2 íconos, 26 px) cada 10 s, porque el Explorador los devolvía a su lugar. Quedan las llamadas tras `WorkArea.Refresh` (arranque) y tras `MaximizedFit` (cambio del área).
+Pendiente: el área de trabajo no reserva la barra (log: "arriba=0, debe ser 28"). Sin reserva real no hay forma de que los íconos queden fijos bajo la barra. Es la etapa 12.
+Versión: 1.9.93 / 1.9.93.0.
+
+## 1.9.92 (30/11/2026)
+**Área de trabajo y repintado.** `Native/Monitors.cs`, `WorkArea.Verify`: `Apply(want, notify: topLost)` y `MaximizedFit.Schedule` solo cuando se perdió el lugar de la barra de arriba. Antes cualquier corrección hacía `SPIF_SENDCHANGE`, enviaba `WM_SETTINGCHANGE` a todas las ventanas y reacomodaba las maximizadas. Eso era el repintado y la demora al acomodarse.
+Pendiente y no resuelto: los íconos del escritorio quedan debajo de la barra y las maximizadas no respetan el alto de la barra en Windows 11. Es la limitación de AppBar. La solución de fondo es la etapa 12 (ManagedShell), que todavía no se empezó.
+Versión: 1.9.92 / 1.9.92.0.
+
+## 1.9.91 (30/11/2026)
+**Menú del botón de McBar.** `MenuBar/MenuBarContent.xaml.cs`, `BuildSystemMenu`: después de los ítems de herramientas se agregan Bandeja, Letras, Notch, Apps de la bandeja (`Native/TrayMenu.BuildRegistryMenu`) e Iniciar con Windows (ítem marcable, la misma lógica que tenía el ícono).
+**Ícono de la bandeja retirado.** `Native/McBarTrayIcon.cs` quedó vacío. `App.xaml.cs` ya no llama a `Start` ni a `Stop`. El workflow no borra archivos viejos, por eso no se borró.
+**Preferencias agrupadas.** `Panels/SettingsWindow.cs`, `Build()`: los bloques se reordenaron en cinco grupos con `Divider()` entre ellos. No se cambió el contenido de ningún bloque ni ningún texto. El bloque "1.1.0: widgets en el escritorio y calendario" se mantiene con Widgets.
+Versión: 1.9.91 / 1.9.91.0.
+
 ## 1.9.90 (30/11/2026)
 **Papelera con ventana (etapa 8).** `Native/WindowTrashWatcher.cs`: un `DispatcherTimer` de 40 ms lee `GetAsyncKeyState(VK_LBUTTON)`. Al apretar guarda la ventana activa y su rectángulo; al soltar, si se movió ≥ 24 px y el cursor está sobre la papelera (`DockWindow.TrashScreenRect`, con margen de 8 px), llama a `GenieEffect.Minimize(win, null, trash)`. Ignora `Progman`, `WorkerW`, `Shell_TrayWnd`, ventanas minimizadas y maximizadas.
 **Notch (etapa 9).** `Core/NotchPages.cs` (orden Ahora → Música → Oración) y `Panels/NotchWindow.cs` (píldora de 240×34 bajo el área de trabajo, con `MakeToolNoActivate`). Oración usa `PrayerTimes` con las coordenadas del clima y se recarga cada día.

@@ -79,6 +79,48 @@ namespace McBar.Panels
             gen.Children.Add(SliderSetting("Intensidad del modo noche", 0, 100, s.NightShiftStrength, v => s.NightShiftStrength = (int)v));
             root.Children.Add(Group(gen));
 
+            root.Children.Add(Divider());
+
+            // ---------- Barra de menú ----------
+            root.Children.Add(Header("Barra superior"));
+            var bar = new StackPanel();
+            bar.Children.Add(Switch("Mostrar la barra superior", s.ShowMenuBar, v => s.ShowMenuBar = v));
+            // 1.9.80: la opción "Gota" queda oculta (SettingsStore.GotaDisponible); el código se conserva
+            var tipos = new List<(string, string)> { ("menubar", "Barra de menú"), ("island", "Isla dinámica") };
+            if (SettingsStore.GotaDisponible) tipos.Add(("drop", "Gota"));
+            bar.Children.Add(Segment("Tipo", tipos.ToArray(),
+                s.TopBarMode, v => { s.TopBarMode = v; Changed(); }));
+            bar.Children.Add(Switch("Mostrar el porcentaje de batería", s.ShowBatteryPercent, v => s.ShowBatteryPercent = v));
+            bar.Children.Add(Switch("Mostrar la fecha en el reloj", s.ShowDateInClock, v => s.ShowDateInClock = v));
+            bar.Children.Add(Switch("Mostrar el clima", s.ShowWeatherInMenuBar, v => s.ShowWeatherInMenuBar = v));
+            bar.Children.Add(Switch("Mostrar la barra en todos los monitores", s.MenuBarOnAllMonitors, v => s.MenuBarOnAllMonitors = v));
+            root.Children.Add(Group(bar));
+
+            // ---------- Isla dinámica ----------
+            root.Children.Add(Header("Isla dinámica"));
+            var isl = new StackPanel();
+            isl.Children.Add(Segment("Estilo", new[] { ("black", "Negro"), ("graphite", "Grafito"), ("glass", "Vidrio"), ("accent", "Color") },
+                s.IslandStyle, v => { s.IslandStyle = v; Changed(); }));
+            isl.Children.Add(Segment("Tamaño", new[] { ("small", "Chica"), ("normal", "Normal"), ("large", "Grande") },
+                s.IslandSize, v => { s.IslandSize = v; Changed(); }));
+            isl.Children.Add(Switch("Mostrar el día junto a la hora", s.IslandShowDate, v => s.IslandShowDate = v));
+            isl.Children.Add(Switch("Borde brillante", s.IslandGlow, v => s.IslandGlow = v));
+            isl.Children.Add(Switch("Dejar lugar arriba para la isla (las ventanas no quedan debajo)", s.IslandReserveSpace, v => s.IslandReserveSpace = v));
+            // 1.6.1: como en pantalla completa: se esconde y queda la rayita arriba (al pasar el mouse vuelve)
+            isl.Children.Add(Switch("Esconder la isla con ventanas maximizadas", s.IslandHideOnMaximized, v => s.IslandHideOnMaximized = v));
+            isl.Children.Add(Switch("Música y videos (con controles)", s.IslandMedia, v => s.IslandMedia = v));
+            isl.Children.Add(Switch("Volumen y brillo", s.IslandVolume, v => s.IslandVolume = v));
+            isl.Children.Add(Switch("Batería y carga", s.IslandBattery, v => s.IslandBattery = v));
+            isl.Children.Add(Switch("Notificaciones", s.IslandNotifications, v => s.IslandNotifications = v));
+            // 1.2.0: actividades en vivo (también se ven en la barra de menú)
+            isl.Children.Add(Switch("Temporizador, cronómetro y descargas en vivo", s.LiveActivities, v => s.LiveActivities = v));
+            isl.Children.Add(Switch("Progreso de las descargas", s.LiveDownloads, v => s.LiveDownloads = v));
+            isl.Children.Add(Switch("Avisar cuando una app usa el micrófono o la cámara", s.PrivacyDots, v => s.PrivacyDots = v));
+            var mode = new TextBlock { Text = "Notificaciones: " + McBar.Core.ActivityHub.NotificationMode, FontSize = 11.5, Margin = new Thickness(0, 4, 0, 2), TextWrapping = TextWrapping.Wrap };
+            mode.SetResourceReference(TextBlock.ForegroundProperty, "Mc.TextDim");
+            isl.Children.Add(mode);
+            root.Children.Add(Group(isl));
+
             // ---------- Dock ----------
             root.Children.Add(Header("Dock"));
             var dock = new StackPanel();
@@ -151,45 +193,7 @@ namespace McBar.Panels
             dock.Children.Add(restore);
             root.Children.Add(Group(dock));
 
-            // ---------- Barra de menú ----------
-            root.Children.Add(Header("Barra superior"));
-            var bar = new StackPanel();
-            bar.Children.Add(Switch("Mostrar la barra superior", s.ShowMenuBar, v => s.ShowMenuBar = v));
-            // 1.9.80: la opción "Gota" queda oculta (SettingsStore.GotaDisponible); el código se conserva
-            var tipos = new List<(string, string)> { ("menubar", "Barra de menú"), ("island", "Isla dinámica") };
-            if (SettingsStore.GotaDisponible) tipos.Add(("drop", "Gota"));
-            bar.Children.Add(Segment("Tipo", tipos.ToArray(),
-                s.TopBarMode, v => { s.TopBarMode = v; Changed(); }));
-            bar.Children.Add(Switch("Mostrar el porcentaje de batería", s.ShowBatteryPercent, v => s.ShowBatteryPercent = v));
-            bar.Children.Add(Switch("Mostrar la fecha en el reloj", s.ShowDateInClock, v => s.ShowDateInClock = v));
-            bar.Children.Add(Switch("Mostrar el clima", s.ShowWeatherInMenuBar, v => s.ShowWeatherInMenuBar = v));
-            bar.Children.Add(Switch("Mostrar la barra en todos los monitores", s.MenuBarOnAllMonitors, v => s.MenuBarOnAllMonitors = v));
-            root.Children.Add(Group(bar));
-
-            // ---------- Isla dinámica ----------
-            root.Children.Add(Header("Isla dinámica"));
-            var isl = new StackPanel();
-            isl.Children.Add(Segment("Estilo", new[] { ("black", "Negro"), ("graphite", "Grafito"), ("glass", "Vidrio"), ("accent", "Color") },
-                s.IslandStyle, v => { s.IslandStyle = v; Changed(); }));
-            isl.Children.Add(Segment("Tamaño", new[] { ("small", "Chica"), ("normal", "Normal"), ("large", "Grande") },
-                s.IslandSize, v => { s.IslandSize = v; Changed(); }));
-            isl.Children.Add(Switch("Mostrar el día junto a la hora", s.IslandShowDate, v => s.IslandShowDate = v));
-            isl.Children.Add(Switch("Borde brillante", s.IslandGlow, v => s.IslandGlow = v));
-            isl.Children.Add(Switch("Dejar lugar arriba para la isla (las ventanas no quedan debajo)", s.IslandReserveSpace, v => s.IslandReserveSpace = v));
-            // 1.6.1: como en pantalla completa: se esconde y queda la rayita arriba (al pasar el mouse vuelve)
-            isl.Children.Add(Switch("Esconder la isla con ventanas maximizadas", s.IslandHideOnMaximized, v => s.IslandHideOnMaximized = v));
-            isl.Children.Add(Switch("Música y videos (con controles)", s.IslandMedia, v => s.IslandMedia = v));
-            isl.Children.Add(Switch("Volumen y brillo", s.IslandVolume, v => s.IslandVolume = v));
-            isl.Children.Add(Switch("Batería y carga", s.IslandBattery, v => s.IslandBattery = v));
-            isl.Children.Add(Switch("Notificaciones", s.IslandNotifications, v => s.IslandNotifications = v));
-            // 1.2.0: actividades en vivo (también se ven en la barra de menú)
-            isl.Children.Add(Switch("Temporizador, cronómetro y descargas en vivo", s.LiveActivities, v => s.LiveActivities = v));
-            isl.Children.Add(Switch("Progreso de las descargas", s.LiveDownloads, v => s.LiveDownloads = v));
-            isl.Children.Add(Switch("Avisar cuando una app usa el micrófono o la cámara", s.PrivacyDots, v => s.PrivacyDots = v));
-            var mode = new TextBlock { Text = "Notificaciones: " + McBar.Core.ActivityHub.NotificationMode, FontSize = 11.5, Margin = new Thickness(0, 4, 0, 2), TextWrapping = TextWrapping.Wrap };
-            mode.SetResourceReference(TextBlock.ForegroundProperty, "Mc.TextDim");
-            isl.Children.Add(mode);
-            root.Children.Add(Group(isl));
+            root.Children.Add(Divider());
 
             // ---------- Launchpad (0.4.0) ----------
             root.Children.Add(Header("Launchpad"));
@@ -206,13 +210,17 @@ namespace McBar.Panels
             lp.Children.Add(tip);
             root.Children.Add(Group(lp));
 
-            // ---------- Notificaciones (0.4.0) ----------
-            root.Children.Add(Header("Notificaciones"));
-            var nt = new StackPanel();
-            nt.Children.Add(Switch("Centro de notificaciones propio (en la píldora y en la barra)", s.OwnNotifications, v => s.OwnNotifications = v));
-            nt.Children.Add(Switch("Usar Win+N y Win+A de McBar (en lugar de los paneles de Windows)", s.OwnShortcuts, v => s.OwnShortcuts = v));
-            nt.Children.Add(Switch("Ocultar los avisos de Windows (experimental)", s.HideWindowsToasts, v => s.HideWindowsToasts = v));
-            root.Children.Add(Group(nt));
+            // ---------- Esquinas activas (1.0.0) ----------
+            root.Children.Add(Header("Esquinas activas"));
+            var hc = new StackPanel();
+            hc.Children.Add(CornerRow("Arriba a la izquierda", s.CornerTopLeft, v => s.CornerTopLeft = v));
+            hc.Children.Add(CornerRow("Arriba a la derecha", s.CornerTopRight, v => s.CornerTopRight = v));
+            hc.Children.Add(CornerRow("Abajo a la izquierda", s.CornerBottomLeft, v => s.CornerBottomLeft = v));
+            hc.Children.Add(CornerRow("Abajo a la derecha", s.CornerBottomRight, v => s.CornerBottomRight = v));
+            var hcTip = new TextBlock { Text = "Llevá el mouse a esa esquina de cualquier pantalla y dejalo un instante.", FontSize = 11.5, Margin = new Thickness(0, 4, 0, 2), TextWrapping = TextWrapping.Wrap };
+            hcTip.SetResourceReference(TextBlock.ForegroundProperty, "Mc.TextDim");
+            hc.Children.Add(hcTip);
+            root.Children.Add(Group(hc));
 
             // ---------- Teclado (0.6.0) ----------
             root.Children.Add(Header("Teclado"));
@@ -232,32 +240,13 @@ namespace McBar.Panels
             kb.Children.Add(kbTip);
             root.Children.Add(Group(kb));
 
-            // ---------- Esquinas activas (1.0.0) ----------
-            root.Children.Add(Header("Esquinas activas"));
-            var hc = new StackPanel();
-            hc.Children.Add(CornerRow("Arriba a la izquierda", s.CornerTopLeft, v => s.CornerTopLeft = v));
-            hc.Children.Add(CornerRow("Arriba a la derecha", s.CornerTopRight, v => s.CornerTopRight = v));
-            hc.Children.Add(CornerRow("Abajo a la izquierda", s.CornerBottomLeft, v => s.CornerBottomLeft = v));
-            hc.Children.Add(CornerRow("Abajo a la derecha", s.CornerBottomRight, v => s.CornerBottomRight = v));
-            var hcTip = new TextBlock { Text = "Llevá el mouse a esa esquina de cualquier pantalla y dejalo un instante.", FontSize = 11.5, Margin = new Thickness(0, 4, 0, 2), TextWrapping = TextWrapping.Wrap };
-            hcTip.SetResourceReference(TextBlock.ForegroundProperty, "Mc.TextDim");
-            hc.Children.Add(hcTip);
-            root.Children.Add(Group(hc));
-
-            // ---------- Bandeja ----------
-            root.Children.Add(Header("Bandeja del sistema"));
-            var tray = new StackPanel();
-            tray.Children.Add(Switch("Mostrar los íconos de las apps en la barra de McBar", s.UseOwnTray, v => s.UseOwnTray = v));
-            tray.Children.Add(Switch("Íconos en blanco y negro (estilo Mac)", s.TrayMonochrome, v => s.TrayMonochrome = v));
-            // 1.9.28: ayudante para los íconos de apps que corren como administrador (NVIDIA y similares)
-            tray.Children.Add(Switch("Permitir abrir íconos de apps que corren como administrador (pide permiso una sola vez)", s.TrayAdminHelper, v =>
-            {
-                s.TrayAdminHelper = v;
-                // 1.9.29: al prender registra la tarea programada del ayudante (pide permiso una vez); al apagar la saca.
-                if (v) McBar.Core.TrayHelper.Enable(); else McBar.Core.TrayHelper.Disable();
-            }));
-            tray.Children.Add(TrayList(s));
-            root.Children.Add(Group(tray));
+            // ---------- Notificaciones (0.4.0) ----------
+            root.Children.Add(Header("Notificaciones"));
+            var nt = new StackPanel();
+            nt.Children.Add(Switch("Centro de notificaciones propio (en la píldora y en la barra)", s.OwnNotifications, v => s.OwnNotifications = v));
+            nt.Children.Add(Switch("Usar Win+N y Win+A de McBar (en lugar de los paneles de Windows)", s.OwnShortcuts, v => s.OwnShortcuts = v));
+            nt.Children.Add(Switch("Ocultar los avisos de Windows (experimental)", s.HideWindowsToasts, v => s.HideWindowsToasts = v));
+            root.Children.Add(Group(nt));
 
             // ---------- Widgets ----------
             root.Children.Add(Header("Widgets"));
@@ -275,6 +264,23 @@ namespace McBar.Panels
             root.Children.Add(Group(DesktopWidgetsBox()));
             root.Children.Add(Group(CalendarBox(s)));
 
+            // ---------- Bandeja ----------
+            root.Children.Add(Header("Bandeja del sistema"));
+            var tray = new StackPanel();
+            tray.Children.Add(Switch("Mostrar los íconos de las apps en la barra de McBar", s.UseOwnTray, v => s.UseOwnTray = v));
+            tray.Children.Add(Switch("Íconos en blanco y negro (estilo Mac)", s.TrayMonochrome, v => s.TrayMonochrome = v));
+            // 1.9.28: ayudante para los íconos de apps que corren como administrador (NVIDIA y similares)
+            tray.Children.Add(Switch("Permitir abrir íconos de apps que corren como administrador (pide permiso una sola vez)", s.TrayAdminHelper, v =>
+            {
+                s.TrayAdminHelper = v;
+                // 1.9.29: al prender registra la tarea programada del ayudante (pide permiso una vez); al apagar la saca.
+                if (v) McBar.Core.TrayHelper.Enable(); else McBar.Core.TrayHelper.Disable();
+            }));
+            tray.Children.Add(TrayList(s));
+            root.Children.Add(Group(tray));
+
+            root.Children.Add(Divider());
+
             // ---------- Estilo Mac (1.8.0): todo opcional, todo apagado de fábrica ----------
             root.Children.Add(Header("Estilo Mac"));
             root.Children.Add(Spaced(Group(MacLookAppearance(s))));
@@ -287,6 +293,8 @@ namespace McBar.Panels
             root.Children.Add(Spaced(Group(GameModeBox())));
             root.Children.Add(Spaced(Group(WallpaperBox(s))));
             root.Children.Add(Group(BackupBox()));
+
+            root.Children.Add(Divider());
 
             // ---------- Instalación (1.9.29) ----------
             if (!Edition.IsStore)
@@ -468,6 +476,14 @@ namespace McBar.Panels
             foreach (var child in LogicalTreeHelper.GetChildren(root))
                 if (child is DependencyObject d)
                     foreach (var t in FindTexts(d)) yield return t;
+        }
+
+        /// <summary>1.9.91: línea separadora entre grupos de Preferencias (como los separadores del menú del botón de McBar).</summary>
+        private static UIElement Divider()
+        {
+            var line = new Border { Height = 1, Margin = new Thickness(0, 14, 0, 4) };
+            line.SetResourceReference(Border.BackgroundProperty, "Mc.Separator");
+            return line;
         }
 
         private static TextBlock Header(string text)
