@@ -1,3 +1,10 @@
+## 1.9.80 — 30/11/2026 (Stage Manager con archivos, papelera dentro del Dock, Gota oculta)
+- **Stage Manager, arrastrar archivos:** al sostener un archivo sobre una miniatura, la app que se trae al frente se queda en la franja mientras dura el arrastre. Ya no se minimiza la anterior ni se oculta la franja, así que al soltar el archivo dentro de esa ventana no vuelve el programa de antes. Al soltar, se registra la app anterior en la franja.
+- **Papelera:** al tumbarse gira sobre su centro y se achica un poco (escala 0,74), así no baja por debajo del borde del Dock.
+- **Gota:** oculta en Preferencias (opción "Gota" quitada del selector Tipo). Si quedó guardada, pasa a barra de menú. El código se conserva para retomarlo (`SettingsStore.GotaDisponible = false`).
+- Test `Ajustes_LaGotaSeQuitoYPasaAIsla` reescrito como `Ajustes_LaGotaOcultaSePasaABarraDeMenu`.
+- Versión 1.9.80.
+
 ## 1.9.79 — 30/11/2026 (corrección de compilación y test de la gota)
 - Test `Ajustes_LaGotaSeQuitoYPasaAIsla` reemplazado por `Ajustes_LaGotaEsUnEstiloValido`: "Gota" es un estilo válido desde 1.9.77 y ya no se degrada a isla.
 - `ScreenSaverWindow.Show` marcado con `new` (warning CS0108).

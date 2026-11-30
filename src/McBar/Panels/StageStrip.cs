@@ -44,7 +44,7 @@ namespace McBar.Panels
             Visibility = Visibility.Hidden;
             SourceInitialized += (_, _) => WindowOps.MakeToolNoActivate(this);
             AllowDrop = true; // 1.9.14: recibir el archivo arrastrado (no lo toma; solo trae la ventana al frente)
-            _spring.Tick += (_, _) => { _spring.Stop(); if (_springOver != null) StageManager.Bring(_springOver); };
+            _spring.Tick += (_, _) => { _spring.Stop(); if (_springOver != null) StageManager.SpringBring(_springOver); }; // 1.9.80: con retención durante el arrastre
             Refresh();
         }
 

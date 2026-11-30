@@ -40,6 +40,10 @@ namespace McBar.Core
         // 1.9.68: el mouse tiene que quedarse un momento en el borde antes de desplegar la franja (así no se abre sola
         // al pasar buscando un ícono pegado a la izquierda). Arrastrando un archivo, se despliega al toque.
         private static DateTime _edgeSince = DateTime.MinValue;
+        // 1.9.80: mientras se arrastra un archivo y el resorte trajo una app al frente, la franja no se oculta,
+        // la miniatura de esa app no se borra y la app que estaba antes no se minimiza. Se registra al soltar.
+        private static bool _holding;
+        private static string? _holdPrevKey;
         private const int EdgeDwellMs = 450;
 
         /// <summary>Pone la clave adelante de la lista (sin repetir) y corta a max. Pura, se prueba.</summary>
@@ -83,25 +87,52 @@ namespace McBar.Core
             var tw = App.Tracker.Windows.FirstOrDefault(w => w.Hwnd == hwnd);
             if (tw == null || string.IsNullOrEmpty(tw.PrimaryKey)) return; // McBar, escritorio, diálogos sin app…
             if (tw.PrimaryKey == _currentKey) return;
-            var m = Monitors.FromWindow(hwnd);
-            if (_currentKey != null && m != null && !GameMode.On)
+            if (_holding) // 1.9.80: arrastrando un archivo: no se registra ni se minimiza nada todavía
             {
-                var prev = App.Tracker.Windows
-                    .Where(w => w.PrimaryKey == _currentKey && Win32.IsWindow(w.Hwnd) && Win32.IsWindowVisible(w.Hwnd) && !Win32.IsIconic(w.Hwnd))
-                    .Where(w => Monitors.FromWindow(w.Hwnd)?.Device == m.Device)
-                    .OrderByDescending(w => w.LastActivated)
-                    .ToList();
-                if (prev.Count > 0)
-                {
-                    var stage = new Stage { Key = _currentKey, Windows = prev.Select(w => w.Hwnd).ToList(), Sample = prev[0], Monitor = m.Device, Snapshot = Thumb(prev[0].Hwnd) };
-                    _recent.RemoveAll(s => s.Key == stage.Key);
-                    _recent.Insert(0, stage);
-                    while (_recent.Count > MaxRecent) _recent.RemoveAt(_recent.Count - 1);
-                    foreach (var w in prev) WindowOps.Minimize(w.Hwnd);
-                }
+                _currentKey = tw.PrimaryKey;
+                _strip?.Refresh();
+                return;
             }
+            if (_currentKey != null) RecordPrevious(_currentKey, hwnd);
             _recent.RemoveAll(s => s.Key == tw.PrimaryKey);
             _currentKey = tw.PrimaryKey;
+            _strip?.Refresh();
+        }
+
+        /// <summary>Guarda la app que estaba al frente como miniatura de la franja y la minimiza.</summary>
+        private static void RecordPrevious(string prevKey, IntPtr hwndNow)
+        {
+            var m = Monitors.FromWindow(hwndNow);
+            if (m == null || GameMode.On) return;
+            var prev = App.Tracker.Windows
+                .Where(w => w.PrimaryKey == prevKey && Win32.IsWindow(w.Hwnd) && Win32.IsWindowVisible(w.Hwnd) && !Win32.IsIconic(w.Hwnd))
+                .Where(w => Monitors.FromWindow(w.Hwnd)?.Device == m.Device)
+                .OrderByDescending(w => w.LastActivated)
+                .ToList();
+            if (prev.Count == 0) return;
+            var stage = new Stage { Key = prevKey, Windows = prev.Select(w => w.Hwnd).ToList(), Sample = prev[0], Monitor = m.Device, Snapshot = Thumb(prev[0].Hwnd) };
+            _recent.RemoveAll(s => s.Key == stage.Key);
+            _recent.Insert(0, stage);
+            while (_recent.Count > MaxRecent) _recent.RemoveAt(_recent.Count - 1);
+            foreach (var w in prev) WindowOps.Minimize(w.Hwnd);
+        }
+
+        /// <summary>1.9.80: lo usa el resorte de la franja al arrastrar un archivo sobre una miniatura.</summary>
+        internal static void SpringBring(Stage s)
+        {
+            if (!_holding) { _holding = true; _holdPrevKey = _currentKey; }
+            Bring(s);
+        }
+
+        /// <summary>1.9.80: se soltó el arrastre: la app traída queda al frente, sale de la franja y la anterior se registra.</summary>
+        private static void EndHold()
+        {
+            _holding = false;
+            var cur = _currentKey;
+            _recent.RemoveAll(s => s.Key == cur);
+            var prev = _holdPrevKey;
+            _holdPrevKey = null;
+            if (prev != null && prev != cur) RecordPrevious(prev, Win32.GetForegroundWindow());
             _strip?.Refresh();
         }
 
@@ -152,6 +183,8 @@ namespace McBar.Core
 
         private static void UpdateStrip()
         {
+            // 1.9.80: el fin del arrastre se mira antes de cualquier return, para no quedar "retenido" para siempre
+            if (_holding && (Win32.GetAsyncKeyState(0x01) & 0x8000) == 0) EndHold();
             var fg = Win32.GetForegroundWindow();
             MonitorInfo? m = fg != IntPtr.Zero ? Monitors.FromWindow(fg) : null;
             if (_strip != null && _strip.IsMouseOver) return; // mientras se usa, no se mueve
@@ -187,7 +220,7 @@ namespace McBar.Core
             // 1.9.60: la franja solo aparece al llegar con el mouse al borde izquierdo (antes se mostraba siempre que la
             // ventana no la tapaba y molestaba). Una vez abierta, se queda mientras el mouse esté sobre su zona.
             bool inside = _strip.Shown && Win32.GetCursorPos(out var q) && q.x <= stripRight && q.y >= m.Work.Top && q.y < m.Work.Bottom;
-            _strip.SetVisible(edge || inside);
+            _strip.SetVisible(edge || inside || (_holding && dragging)); // 1.9.80: mientras se arrastra un archivo, la franja queda
         }
     }
 }

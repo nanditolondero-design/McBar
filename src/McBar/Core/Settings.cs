@@ -302,6 +302,12 @@ namespace McBar.Core
 
     public static class SettingsStore
     {
+        /// <summary>
+        /// 1.9.80: estilo "Gota" oculto. No aparece en Preferencias y, si quedó guardado, se pasa a barra de menú.
+        /// El código (DropletWindow, App.ApplyDroplets, IsDroplet) se conserva para retomarlo más adelante.
+        /// </summary>
+        public const bool GotaDisponible = false;
+
         private static readonly JsonSerializerOptions Options = new JsonSerializerOptions { WriteIndented = true };
 
         public static string Folder { get; private set; } =
@@ -416,6 +422,7 @@ namespace McBar.Core
             if (s.DockStyle != "floating" && s.DockStyle != "full" && s.DockStyle != "taskbar" && s.DockStyle != "icons") s.DockStyle = "classic";
             if (s.DropletMode) { s.TopBarMode = "drop"; s.DropletMode = false; } // 1.9.77: el "modo gota" pasó a ser un estilo
             if (s.TopBarMode != "island" && s.TopBarMode != "drop") s.TopBarMode = "menubar";
+            if (!GotaDisponible && s.TopBarMode == "drop") s.TopBarMode = "menubar"; // 1.9.80: Gota oculta
             s.LaunchpadTransparency = Math.Clamp(s.LaunchpadTransparency, 0, 100);
             s.LaunchpadIconSize = s.LaunchpadIconSize <= 0 ? 0 : Math.Clamp(s.LaunchpadIconSize, 32, 128);
             s.LaunchpadLabelSize = s.LaunchpadLabelSize <= 0 ? 0 : Math.Clamp(s.LaunchpadLabelSize, 9, 20);

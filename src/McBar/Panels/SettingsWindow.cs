@@ -155,7 +155,10 @@ namespace McBar.Panels
             root.Children.Add(Header("Barra superior"));
             var bar = new StackPanel();
             bar.Children.Add(Switch("Mostrar la barra superior", s.ShowMenuBar, v => s.ShowMenuBar = v));
-            bar.Children.Add(Segment("Tipo", new[] { ("menubar", "Barra de menú"), ("island", "Isla dinámica"), ("drop", "Gota") },
+            // 1.9.80: la opción "Gota" queda oculta (SettingsStore.GotaDisponible); el código se conserva
+            var tipos = new List<(string, string)> { ("menubar", "Barra de menú"), ("island", "Isla dinámica") };
+            if (SettingsStore.GotaDisponible) tipos.Add(("drop", "Gota"));
+            bar.Children.Add(Segment("Tipo", tipos.ToArray(),
                 s.TopBarMode, v => { s.TopBarMode = v; Changed(); }));
             bar.Children.Add(Switch("Mostrar el porcentaje de batería", s.ShowBatteryPercent, v => s.ShowBatteryPercent = v));
             bar.Children.Add(Switch("Mostrar la fecha en el reloj", s.ShowDateInClock, v => s.ShowDateInClock = v));

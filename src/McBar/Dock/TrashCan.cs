@@ -19,6 +19,7 @@ namespace McBar.Dock
         private readonly RotateTransform _lid = new RotateTransform(0, 26, 28); // bisagra atrás-izquierda de la tapa
         private readonly ScaleTransform _squash = new ScaleTransform(1, 1, 50, 92);
         private readonly RotateTransform _tilt = new RotateTransform(0); // 1.9.78: se tumba al arrastrarla fuera del Dock
+        private readonly ScaleTransform _tiltScale = new ScaleTransform(1, 1); // 1.9.79: se achica un poco al tumbarse para quedar dentro del Dock
         private readonly UIElement _paper;
         private bool _full;
         private bool _open;
@@ -104,9 +105,13 @@ namespace McBar.Dock
             canvas.Children.Add(lidGroup);
 
             Child = canvas;
-            // 1.9.78: gira sobre su borde inferior derecho, como si la tiraran
-            RenderTransform = _tilt;
-            RenderTransformOrigin = new Point(0.9, 0.95);
+            // 1.9.80: gira sobre su centro. Antes lo hacía sobre el borde inferior y la esquina lejana bajaba
+            // por debajo del borde del Dock. Girando desde el centro y achicando, queda dentro de su espacio.
+            var tiltGroup = new TransformGroup();
+            tiltGroup.Children.Add(_tiltScale);
+            tiltGroup.Children.Add(_tilt);
+            RenderTransform = tiltGroup;
+            RenderTransformOrigin = new Point(0.5, 0.5);
         }
 
         private static Brush Frozen(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
@@ -123,7 +128,14 @@ namespace McBar.Dock
                     : new QuadraticEase { EasingMode = EasingMode.EaseOut }
             };
             _tilt.BeginAnimation(RotateTransform.AngleProperty, a);
+            double k = tipped ? TippedScale : 1;
+            var sx = new DoubleAnimation(k, TimeSpan.FromMilliseconds(tipped ? 300 : 420)) { EasingFunction = a.EasingFunction };
+            _tiltScale.BeginAnimation(ScaleTransform.ScaleXProperty, sx);
+            _tiltScale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(k, TimeSpan.FromMilliseconds(tipped ? 300 : 420)) { EasingFunction = a.EasingFunction });
         }
+
+        /// <summary>1.9.80: escala de la papelera tumbada; con -64° el conjunto entra en el espacio del ícono.</summary>
+        private const double TippedScale = 0.74;
 
         /// <summary>Ángulo de la papelera tumbada (negativo = hacia la izquierda).</summary>
         private const double TippedAngle = -64;

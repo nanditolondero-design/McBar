@@ -185,13 +185,14 @@ namespace McBar.Tests
         }
 
         [Fact]
-        public void Ajustes_LaGotaEsUnEstiloValido()
+        public void Ajustes_LaGotaOcultaSePasaABarraDeMenu()
         {
-            // 1.9.77: "drop" (Gota) es un estilo válido; antes se degradaba a "island" (ver 1.9.74)
+            // 1.9.80: Gota está oculta (SettingsStore.GotaDisponible = false); si quedó guardada, vuelve a barra de menú.
+            // El código de Gota se conserva para retomarlo.
             var s = SettingsStore.Sanitize(new AppSettings { TopBarMode = "drop", LaunchpadHidden = null!, LaunchpadOrder = null! });
-            Assert.Equal("drop", s.TopBarMode);
-            Assert.True(s.IsIslandLike);
-            Assert.True(s.IsDroplet);
+            Assert.Equal("menubar", s.TopBarMode);
+            Assert.False(s.IsIslandLike);
+            Assert.False(s.IsDroplet);
             Assert.NotNull(s.LaunchpadHidden);
             Assert.NotNull(s.LaunchpadOrder);
             Assert.Equal("menubar", SettingsStore.Sanitize(new AppSettings { TopBarMode = "raro" }).TopBarMode);

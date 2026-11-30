@@ -540,3 +540,10 @@ Tema:
 ### Versión 1.9.79
 - [ ] Build de GitHub Actions: compila y los 342 tests pasan (incluido `Ajustes_LaGotaEsUnEstiloValido`).
 - [ ] Preferencias → Barra superior → Tipo "Gota": al reiniciar McBar sigue en Gota (no vuelve a isla).
+
+### Versión 1.9.80
+- [ ] Stage Manager: con la app A al frente, abrir B (queda en la franja). Arrastrar un archivo sobre la miniatura de B → B viene al frente, la franja se queda visible. Mover el archivo a la ventana de B y soltarlo → B sigue al frente, la franja se actualiza, A queda en la franja minimizada. No vuelve A.
+- [ ] Stage Manager: arrastrar un archivo sobre la franja sin soltarlo en ninguna miniatura → la franja se oculta al salir del borde al soltar, como antes.
+- [ ] Papelera: sacarla del Dock hacia arriba → se tumba y se achica; no baja por debajo del borde inferior del Dock. Soltarla afuera → vacía y vuelve a su lugar. Soltarla adentro → solo vuelve.
+- [ ] Preferencias → Barra superior → Tipo: solo "Barra de menú" e "Isla dinámica". No aparece "Gota".
+- [ ] Build de GitHub Actions: compila y los 342 tests pasan (incluido `Ajustes_LaGotaOcultaSePasaABarraDeMenu`).
