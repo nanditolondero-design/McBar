@@ -229,6 +229,7 @@ namespace McBar
             if (s.StartWithWindows) SystemInfo.SetStartWithWindows(true);
             SystemInfo.SetFastStartup(s.StartWithWindows && s.FastStartup); // 1.9.1
             if (s.UseOwnTray) StartTray();
+            McBarTrayIcon.Start(); // 1.9.81: ícono propio de McBar en la bandeja
 
             BuildMonitors();
 
@@ -1220,6 +1221,7 @@ namespace McBar
             if (_cleanedUp) return;
             _cleanedUp = true;
             _watchdog?.Stop();
+            McBarTrayIcon.Stop(); // 1.9.81
             HangWatch.Stop();
             _health?.Stop();
             HotCorners.Stop();

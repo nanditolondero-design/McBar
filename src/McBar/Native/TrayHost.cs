@@ -397,7 +397,8 @@ namespace McBar.Native
         private readonly Dictionary<uint, int> _announceTries = new Dictionary<uint, int>();
         private const int MaxAnnounceTries = 8;
 
-        private static HashSet<string> KnownTrayApps()
+        /// <summary>1.9.81: lo usa también el menú del ícono propio (apps que Windows recuerda).</summary>
+        internal static HashSet<string> KnownTrayApps()
         {
             var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             try

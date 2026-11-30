@@ -547,3 +547,13 @@ Tema:
 - [ ] Papelera: sacarla del Dock hacia arriba → se tumba y se achica; no baja por debajo del borde inferior del Dock. Soltarla afuera → vacía y vuelve a su lugar. Soltarla adentro → solo vuelve.
 - [ ] Preferencias → Barra superior → Tipo: solo "Barra de menú" e "Isla dinámica". No aparece "Gota".
 - [ ] Build de GitHub Actions: compila y los 342 tests pasan (incluido `Ajustes_LaGotaOcultaSePasaABarraDeMenu`).
+
+### Versión 1.9.81
+- [ ] Aparece el ícono de McBar junto al reloj.
+- [ ] Clic izquierdo y clic derecho en el ícono abren el mismo menú.
+- [ ] "Abrir Preferencias" abre Preferencias.
+- [ ] "Iniciar con Windows": al tildarla y destildarla cambia la clave `HKCU\...\Run` (entrada McBar). Se mantiene al reiniciar McBar.
+- [ ] "Apps de la bandeja": lista apps del registro; las corriendo dicen "(corriendo)" y las cerradas están deshabilitadas. Tocar una corriendo trae su ventana al frente.
+- [ ] "Salir de McBar" pide confirmación; al confirmar, McBar cierra y el ícono desaparece de la bandeja.
+- [ ] Reiniciar el Explorador (`taskkill /f /im explorer.exe` y luego iniciarlo): el ícono de McBar vuelve a aparecer.
+- [ ] Textos nuevos del menú de la bandeja pendientes de aprobación: "Apps de la bandeja", "(corriendo)", "(cerrada)".

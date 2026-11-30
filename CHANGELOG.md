@@ -1,3 +1,9 @@
+## 1.9.81 — 30/11/2026 (ícono propio de McBar y lista de apps de la bandeja)
+- **Ícono propio de McBar en la bandeja** (junto al reloj). Clic izquierdo o derecho abre el menú: Abrir Preferencias, Iniciar con Windows (casilla), Apps de la bandeja y Salir de McBar. Se vuelve a agregar si el Explorador se reinicia.
+- **Apps de la bandeja:** el menú lista las apps que Windows recuerda como apps de bandeja (registro `NotifyIconSettings`), con si están corriendo. Si están corriendo, al tocarlas se trae su ventana principal al frente. La lectura del registro ya existía para avisar a las apps; ahora también se muestra.
+- Revisión de click-through (etapa 2): sin cambios. La barra de McBar es un AppBar y no usa click-through. Lo único que lo usaba era el modo Gota, que está oculto.
+- Versión 1.9.81.
+
 ## 1.9.80 — 30/11/2026 (Stage Manager con archivos, papelera dentro del Dock, Gota oculta)
 - **Stage Manager, arrastrar archivos:** al sostener un archivo sobre una miniatura, la app que se trae al frente se queda en la franja mientras dura el arrastre. Ya no se minimiza la anterior ni se oculta la franja, así que al soltar el archivo dentro de esa ventana no vuelve el programa de antes. Al soltar, se registra la app anterior en la franja.
 - **Papelera:** al tumbarse gira sobre su centro y se achica un poco (escala 0,74), así no baja por debajo del borde del Dock.
