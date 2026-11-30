@@ -1,3 +1,9 @@
+## 1.9.90 (30/11/2026)
+**Papelera con ventana (etapa 8).** `Native/WindowTrashWatcher.cs`: un `DispatcherTimer` de 40 ms lee `GetAsyncKeyState(VK_LBUTTON)`. Al apretar guarda la ventana activa y su rectángulo; al soltar, si se movió ≥ 24 px y el cursor está sobre la papelera (`DockWindow.TrashScreenRect`, con margen de 8 px), llama a `GenieEffect.Minimize(win, null, trash)`. Ignora `Progman`, `WorkerW`, `Shell_TrayWnd`, ventanas minimizadas y maximizadas.
+**Notch (etapa 9).** `Core/NotchPages.cs` (orden Ahora → Música → Oración) y `Panels/NotchWindow.cs` (píldora de 240×34 bajo el área de trabajo, con `MakeToolNoActivate`). Oración usa `PrayerTimes` con las coordenadas del clima y se recarga cada día.
+**Bandeja por UI Automation (etapa 11).** Sigue pendiente. La versión 1.9.40 la quitó porque rompía el build, y no se puede probar aquí.
+Versión: 1.9.90 / 1.9.90.0.
+
 ## 1.9.89 (30/11/2026)
 **Corrección.** `PrayerTimes.Parse` comprueba que `data` sea un objeto antes de leer `timings`. El build de 1.9.88 tenía 355 pruebas que pasaban y 1 que fallaba (`Parse_RespuestaSinTimings_DevuelveVacio`).
 Versión: 1.9.89 / 1.9.89.0.

@@ -603,3 +603,13 @@ Tema:
 
 ### Versión 1.9.89
 - [ ] Build de GitHub Actions: las 356 pruebas pasan (la de horarios de oración, incluida).
+
+### Versión 1.9.90
+- [ ] Build de GitHub Actions: compila y pasan las pruebas, incluidas las de `NotchTrashTests`.
+- [ ] Arrastrar una ventana por la barra de título y soltarla sobre la papelera del Dock: se achica hacia la papelera y queda minimizada. No se cierra.
+- [ ] Hacer clic en una ventana sin arrastrarla, cerca de la papelera: no pasa nada.
+- [ ] Arrastrar una ventana y soltarla lejos de la papelera: queda donde se soltó.
+- [ ] Menú del ícono → "Notch": aparece la píldora arriba al centro. Un clic cambia de página (Ahora → Música → Oración).
+- [ ] Página Música: muestra la canción que suena o "Sin música".
+- [ ] Página Oración: muestra el próximo horario si hay coordenadas de clima; si no, "Sin horarios de oración".
+- [ ] Volver a tocar "Notch": se cierra.

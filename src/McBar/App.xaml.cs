@@ -212,6 +212,7 @@ namespace McBar
 
             ThemeManager.Start();
             StartGlassReactive(); // 1.9.87
+            StartTrashDrop(); // 1.9.90
             Tracker = new WindowTracker();
             Fullscreen = new FullscreenWatcher();
             Fullscreen.Changed += ApplyFullscreen;
@@ -331,6 +332,16 @@ namespace McBar
         /// <summary>Crea (o vuelve a crear) una barra de menú y un Dock por monitor, según los ajustes.</summary>
         /// <summary>1.9.74: fuerza reconstruir barras/isla/Dock/gotas (por ejemplo al prender/apagar el modo gota).</summary>
         public static void RebuildLayout() { _lastLayoutKey = ""; BuildMonitors(); }
+
+        // 1.9.90: ventana arrastrada a la papelera del Dock (se minimiza con efecto genio).
+        private static McBar.Native.WindowTrashWatcher? _trashDrop;
+
+        private static void StartTrashDrop()
+        {
+            _trashDrop?.Dispose();
+            _trashDrop = new McBar.Native.WindowTrashWatcher(() => Dock?.TrashScreenRect());
+            _trashDrop.Start();
+        }
 
         // 1.9.87: vidrio reactivo. Mide la franja justo debajo del área de trabajo (donde está el fondo de la barra).
         private static McBar.Native.GlassSampler? _glassSampler;
@@ -1245,7 +1256,8 @@ namespace McBar
             _cleanedUp = true;
             _watchdog?.Stop();
             McBarTrayIcon.Stop();
-            _glassSampler?.Dispose(); // 1.9.87 // 1.9.81
+            _glassSampler?.Dispose(); // 1.9.87
+            _trashDrop?.Dispose(); // 1.9.90 // 1.9.81
             HangWatch.Stop();
             _health?.Stop();
             HotCorners.Stop();

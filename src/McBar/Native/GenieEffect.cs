@@ -23,7 +23,7 @@ namespace McBar.Native
         public static bool Enabled { get; set; } = true;
 
         /// <summary>Minimiza con el efecto. "done" se llama al terminar (o enseguida si no hay efecto).</summary>
-        public static void Minimize(IntPtr hwnd, Action? done = null)
+        public static void Minimize(IntPtr hwnd, Action? done = null, PixelRect? targetOverride = null)
         {
             if (hwnd == IntPtr.Zero) { done?.Invoke(); return; }
             if (!Enabled || Win32.IsIconic(hwnd) || !Win32.GetWindowRect(hwnd, out var r) || r.right <= r.left || r.bottom <= r.top)
@@ -33,10 +33,15 @@ namespace McBar.Native
                 return;
             }
             _lastRects[hwnd] = r;
-            var mon = Monitors.FromWindow(hwnd);
-            if (mon == null) { Win32.ShowWindow(hwnd, Win32.SW_MINIMIZE); done?.Invoke(); return; }
-            var w = mon.Work;
-            var target = GenieMath.TargetFor(w.Left, w.Top, w.Right, w.Bottom);
+            PixelRect target;
+            if (targetOverride.HasValue) target = targetOverride.Value;
+            else
+            {
+                var mon = Monitors.FromWindow(hwnd);
+                if (mon == null) { Win32.ShowWindow(hwnd, Win32.SW_MINIMIZE); done?.Invoke(); return; }
+                var w = mon.Work;
+                target = GenieMath.TargetFor(w.Left, w.Top, w.Right, w.Bottom);
+            }
             var from = new PixelRect(r.left, r.top, r.right - r.left, r.bottom - r.top);
             Run(hwnd, from, target, () =>
             {

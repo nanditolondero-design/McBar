@@ -1,3 +1,10 @@
+## 1.9.90 — 30/11/2026 (papelera con ventana, notch)
+- **Ventana arrastrada a la papelera (etapa 8):** si se suelta la ventana activa sobre la papelera del Dock, después de moverla al menos 24 px, se minimiza dentro de la papelera con el efecto genio. Minimiza, no cierra. Los escritorios, las barras y las ventanas maximizadas no cuentan.
+- **Notch (etapa 9):** píldora centrada bajo la barra, con tres páginas: Ahora (hora y fecha), Música (la canción que suena o "Sin música") y Oración (próximo horario o "Sin horarios de oración"). Un clic pasa a la página siguiente. Se abre desde el menú del ícono, ítem "Notch".
+- Textos nuevos (aprobados por delegación): "Notch", "Ahora", "Música", "Oración", "Sin música", "Sin horarios de oración", "Próximo".
+- Bandeja por UI Automation (etapa 11): se deja para más adelante (ver ETAPAS).
+- Pruebas en `NotchTrashTests`.
+- Versión 1.9.90.
 ## 1.9.89 — 30/11/2026 (corrección de prueba de horarios de oración)
 - `PrayerTimes.Parse`: si `data` es `null` (respuesta de error de Aladhan), devuelve lista vacía en vez de fallar. La prueba `Parse_RespuestaSinTimings_DevuelveVacio` fallaba en el build de 1.9.88.
 - Versión 1.9.89.

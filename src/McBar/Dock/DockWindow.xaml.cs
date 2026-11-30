@@ -429,6 +429,23 @@ namespace McBar.Dock
             t?.View.Trash?.SetOpen(open);
         }
 
+        /// <summary>1.9.90: rectángulo en píxeles de pantalla de la papelera del Dock, o null si no está visible.</summary>
+        public McBar.Core.PixelRect? TrashScreenRect()
+        {
+            var t = _items.FirstOrDefault(i => i.Kind == DockItemKind.Trash && !i.Removing);
+            var el = t?.View;
+            if (el == null || !el.IsLoaded || PresentationSource.FromVisual(el) == null) return null;
+            try
+            {
+                var a = el.PointToScreen(new Point(0, 0));
+                var b = el.PointToScreen(new Point(el.ActualWidth, el.ActualHeight));
+                double k = McBar.Native.WindowOps.DpiScale(el);
+                return new McBar.Core.PixelRect((int)Math.Round(a.X * k), (int)Math.Round(a.Y * k),
+                                                (int)Math.Round((b.X - a.X) * k), (int)Math.Round((b.Y - a.Y) * k));
+            }
+            catch { return null; }
+        }
+
         public void RefreshTrashIfChanged()
         {
             if (SystemInfo.RecycleBusy || _trashChecking) return;
