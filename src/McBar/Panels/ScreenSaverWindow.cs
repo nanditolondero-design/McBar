@@ -15,7 +15,7 @@ namespace McBar.Panels
     internal sealed class ScreenSaverWindow : Window
     {
         private static ScreenSaverWindow? _current;
-        public static void Show()
+        public static new void Show() // 1.9.78: "new" explícito, oculta a Window.Show() a propósito
         {
             if (_current != null) return;
             try { _current = new ScreenSaverWindow(); _current.Closed += (_, _) => _current = null; ((Window)_current).Show(); }

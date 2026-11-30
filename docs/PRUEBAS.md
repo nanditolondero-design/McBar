@@ -536,3 +536,7 @@ Tema:
 - [ ] Estilo Gota (Preferencias → Barra superior → Tipo: Gota): al tocar la gota de arriba, la isla se despliega centrada y pegada al borde, con el mismo ancho que la píldora. Tocar la gota de abajo: el Dock se despliega con su ancho real, pegado al borde.
 - [ ] Con la gota: al alejar el mouse el panel se esconde y la gota vuelve a absorberse en el borde.
 - [ ] Carpeta Mc: `src/McBar/app.manifest` y `McBar.csproj` muestran la misma versión (1.9.78).
+
+### Versión 1.9.79
+- [ ] Build de GitHub Actions: compila y los 342 tests pasan (incluido `Ajustes_LaGotaEsUnEstiloValido`).
+- [ ] Preferencias → Barra superior → Tipo "Gota": al reiniciar McBar sigue en Gota (no vuelve a isla).

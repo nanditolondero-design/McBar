@@ -1,3 +1,7 @@
+## 1.9.79 (30/11/2026)
+Corrección tras el build de GitHub (1.9.78): el test `Stage4Tests.Ajustes_LaGotaEsUnEstiloValido` esperaba que `TopBarMode = "drop"` se degradara a `"island"`, comportamiento de la 1.9.74 que la 1.9.77 cambió a propósito. Se actualizó el test. `ScreenSaverWindow.Show()` oculta `Window.Show()` a propósito: se declara `static new`. Los warnings CS0162 de `App.UninstallNow` y `SystemInfo.SetStartWithWindows` son código de la edición Store (constante `Edition.IsStore`) y se dejan.
+Versión: 1.9.79 / 1.9.79.0.
+
 ## 1.9.78 (30/11/2026)
 Papelera arrastrable. `DockWindow.CanDrag` admite `DockItemKind.Trash`. Mientras se arrastra, `UpdateTrashDrag` llama `TrashCan.SetTilt(true, false)` y `SetOpen(true)` al salir del Dock (`IsPulledOut`), y las vuelve a 0 al entrar. En `Stage_MouseLeftButtonUp`, la papelera se deriva a `EndTrashDrag(item, empty: pulledOut)` y no pasa por `RemoveFromDock` ni por el fantasma. `EndTrashDrag` vacía con `SystemInfo.EmptyRecycleBinAsync` y vuelve la papelera a su lugar cuando terminan el vaciado y una pausa de 700 ms; un temporizador de 8 s de respaldo evita que quede tumbada si el vaciado ya estaba en curso. `TrashCan`: `RotateTransform` propio (`_tilt`) con pivote en (0,9; 0,95) y ángulo `TippedAngle = -64`. Layout: la papelera no sigue al cursor ni se reordena mientras se arrastra.
 Gota: `DropletWindow` mide el panel real con `_panelRect()` mientras está abierto y suaviza `_pw`/`_ph` (DIP) con `dt*12`; `Draw` los usa en lugar del 300×44/64 fijo.

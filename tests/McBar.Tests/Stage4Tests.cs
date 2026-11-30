@@ -185,11 +185,13 @@ namespace McBar.Tests
         }
 
         [Fact]
-        public void Ajustes_LaGotaSeQuitoYPasaAIsla()
+        public void Ajustes_LaGotaEsUnEstiloValido()
         {
+            // 1.9.77: "drop" (Gota) es un estilo válido; antes se degradaba a "island" (ver 1.9.74)
             var s = SettingsStore.Sanitize(new AppSettings { TopBarMode = "drop", LaunchpadHidden = null!, LaunchpadOrder = null! });
-            Assert.Equal("island", s.TopBarMode);
+            Assert.Equal("drop", s.TopBarMode);
             Assert.True(s.IsIslandLike);
+            Assert.True(s.IsDroplet);
             Assert.NotNull(s.LaunchpadHidden);
             Assert.NotNull(s.LaunchpadOrder);
             Assert.Equal("menubar", SettingsStore.Sanitize(new AppSettings { TopBarMode = "raro" }).TopBarMode);

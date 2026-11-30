@@ -1,3 +1,7 @@
+## 1.9.79 — 30/11/2026 (corrección de compilación y test de la gota)
+- Test `Ajustes_LaGotaSeQuitoYPasaAIsla` reemplazado por `Ajustes_LaGotaEsUnEstiloValido`: "Gota" es un estilo válido desde 1.9.77 y ya no se degrada a isla.
+- `ScreenSaverWindow.Show` marcado con `new` (warning CS0108).
+
 ## 1.9.78 — 30/11/2026 (papelera que se tumba, gota que toma el tamaño del panel)
 - **La papelera se puede arrastrar.** Al sacarla del Dock se tumba sobre su borde inferior derecho y abre la tapa. Al soltarla afuera, vacía la papelera y vuelve a su lugar al terminar. Si se suelta adentro del Dock, solo vuelve a su lugar, sin vaciar nada.
 - **Gota:** el cuerpo que se estira toma el tamaño real de la isla o del Dock (antes era un ancho fijo de 300 px), así que el paso de gota a panel no queda cortado.
