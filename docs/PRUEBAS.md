@@ -557,3 +557,15 @@ Tema:
 - [ ] "Salir de McBar" pide confirmación; al confirmar, McBar cierra y el ícono desaparece de la bandeja.
 - [ ] Reiniciar el Explorador (`taskkill /f /im explorer.exe` y luego iniciarlo): el ícono de McBar vuelve a aparecer.
 - [ ] Textos nuevos del menú de la bandeja pendientes de aprobación: "Apps de la bandeja", "(corriendo)", "(cerrada)".
+
+### Versión 1.9.82
+- [ ] Menú del ícono → "Bandeja": abre la ventana arriba a la derecha. Otra vez: la cierra.
+- [ ] Arrastrar un archivo desde el Explorador y soltarlo en la bandeja: aparece en la lista, arriba. La bandeja no se cierra al arrastrar.
+- [ ] Soltar el mismo archivo otra vez: no se repite.
+- [ ] Arrastrar una fila hacia el Explorador o el escritorio: el archivo se copia o se mueve; la fila de la bandeja sigue ahí (solo guarda la ruta).
+- [ ] Cerrar y volver a abrir McBar: la lista se mantiene (`bandeja.json` en la carpeta de ajustes).
+- [ ] "Vaciar bandeja": la lista queda vacía y los archivos siguen en su carpeta.
+- [ ] Un archivo que se borró después: aparece en gris y no se puede arrastrar.
+
+### Versión 1.9.83
+- [ ] Build de GitHub Actions: compila sin errores y los 342 tests pasan.

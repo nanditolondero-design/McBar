@@ -1,3 +1,12 @@
+## 1.9.83 (30/11/2026)
+Corrección de compilación de 1.9.82: `McBarTrayIcon.cs` usa `PlacementMode` y necesita `using System.Windows.Controls.Primitives;`. Se agregó.
+Versión: 1.9.83 / 1.9.83.0.
+
+## 1.9.82 (30/11/2026)
+**Bandeja de archivos.** `Panels/ShelfWindow.cs`. No hereda de `PanelWindow` porque ese se cierra en `Deactivated`; al arrastrar desde el Explorador perdería el foco. Es una `Window` con `WindowStyle.None`, `Topmost`, `AllowDrop`, y `WindowOps.MakeTool`. Abre y cierra con `ShelfWindow.Toggle()` desde el menú del ícono. Las rutas se guardan en `SettingsStore.Folder\bandeja.json` (JSON). Arrastrar la fila usa `DragDrop.DoDragDrop` con `DataFormats.FileDrop`. Tope de 12 elementos.
+**Estado de las etapas 4 y 6, revisado:** el calendario con eventos (`IcsCalendar`, `WidgetViews`), las notas y los recordatorios (`Reminders`, `RemindersView`) ya existen. El clima con Open-Meteo y geocodificación (`WeatherService`) también. No se tocaron.
+Versión: 1.9.82 / 1.9.82.0.
+
 ## 1.9.81 (30/11/2026)
 **Ícono propio.** `Native/McBarTrayIcon.cs`. `Shell_NotifyIconW` con `NOTIFYICONDATA` (tamaño por `Marshal.SizeOf`), versión 4 (`NIM_SETVERSION`) para recibir el clic en `LOWORD(lParam)`. Ventana oculta con `HwndSource` en `HWND_MESSAGE`. El ícono sale de `ExtractIconW` sobre el propio exe. `TaskbarCreated` vuelve a agregar el ícono. El menú es un `ContextMenu` con `PlacementMode.MousePoint`, anclado en un `Window` de 1×1 sin opacidad; se trae al frente con `SetForegroundWindow`. Arranque: `App.OnStartup` después de `StartTray()`. Cierre: `SafeCleanup`.
 **Apps de la bandeja.** `TrayHost.KnownTrayApps()` pasó a `internal`. Lo usa el menú para listar los `.exe` del registro (máximo 40), con "(corriendo)" o "(cerrada)". Si está corriendo, `WindowOps.Activate` sobre la ventana principal.

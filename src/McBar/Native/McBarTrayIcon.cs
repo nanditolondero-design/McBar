@@ -6,6 +6,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Interop;
 using McBar.Core;
 using McBar.Panels;
@@ -161,6 +162,7 @@ namespace McBar.Native
                 var s = SettingsStore.Current;
                 var cm = new ContextMenu { PlacementTarget = anchor, Placement = PlacementMode.MousePoint };
                 cm.Items.Add(Item("Abrir Preferencias", () => App.OpenSettings()));
+                cm.Items.Add(Item("Bandeja", () => ShelfWindow.Toggle())); // 1.9.82
 
                 var start = new MenuItem { Header = "Iniciar con Windows", IsCheckable = true, IsChecked = s.StartWithWindows };
                 start.Click += (_, _) =>

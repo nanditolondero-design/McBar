@@ -1,3 +1,12 @@
+## 1.9.83 — 30/11/2026 (corrección de compilación)
+- `McBarTrayIcon.cs`: faltaba `using System.Windows.Controls.Primitives;` para `PlacementMode` (error CS0103 en el build de 1.9.82).
+- Versión 1.9.83.
+
+## 1.9.82 — 30/11/2026 (bandeja de archivos)
+- **Bandeja de archivos:** se abre desde el menú del ícono de McBar (Bandeja). Se suelta un archivo y queda guardada su ruta (no se copia ni se mueve). Arrastrando la fila, el archivo sale hacia otra ventana. Guarda hasta 12, lo más nuevo arriba. "Vaciar bandeja" quita la lista, no borra los archivos.
+- La bandeja no se cierra al perder el foco, para que no se cierre al arrastrar desde el Explorador.
+- Versión 1.9.82.
+
 ## 1.9.81 — 30/11/2026 (ícono propio de McBar y lista de apps de la bandeja)
 - **Ícono propio de McBar en la bandeja** (junto al reloj). Clic izquierdo o derecho abre el menú: Abrir Preferencias, Iniciar con Windows (casilla), Apps de la bandeja y Salir de McBar. Se vuelve a agregar si el Explorador se reinicia.
 - **Apps de la bandeja:** el menú lista las apps que Windows recuerda como apps de bandeja (registro `NotifyIconSettings`), con si están corriendo. Si están corriendo, al tocarlas se trae su ventana principal al frente. La lectura del registro ya existía para avisar a las apps; ahora también se muestra.
