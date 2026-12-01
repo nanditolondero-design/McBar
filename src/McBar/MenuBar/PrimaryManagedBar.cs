@@ -1,0 +1,100 @@
+// McBar — Creado por Andrés Londero
+// 1.9.95 (etapa 12, en prueba): la barra de menú del monitor principal se registra como AppBar de ManagedShell,
+// que le pide a Windows el lugar arriba (SHAppBarMessage). Se activa con Settings.PrimaryManagedBar (apagado por defecto).
+// Los demás monitores siguen con MenuBarWindow. Ver docs/ETAPAS.md (etapa 12).
+using System;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
+using ManagedShell;
+using ManagedShell.AppBar;
+using McBar.Core;
+using McBar.Native;
+
+namespace McBar.MenuBar
+{
+    /// <summary>Estado y ciclo de vida de la barra AppBar del monitor principal.</summary>
+    internal static class PrimaryManagedBar
+    {
+        private static ShellManager? _shell;
+        private static PrimaryManagedBarWindow? _bar;
+
+        /// <summary>true si la barra de ManagedShell es la dueña del monitor indicado (ese monitor no usa WorkArea manual).</summary>
+        public static bool Owns(string device) => _bar != null && _bar.Device == device;
+
+        /// <summary>Crea la barra en el monitor principal. Si visible es false, queda creada pero oculta.</summary>
+        public static void Start(MonitorInfo monitor, bool visible)
+        {
+            Stop();
+            _shell ??= new ShellManager();
+            _bar = new PrimaryManagedBarWindow(_shell, monitor);
+            if (visible) _bar.Show();
+        }
+
+        /// <summary>Quita la barra y devuelve el lugar a Windows.</summary>
+        public static void Stop()
+        {
+            try { _bar?.Teardown(); } catch (Exception ex) { Log.Write("PrimaryManagedBar.Stop: " + ex.Message); }
+            _bar = null;
+        }
+    }
+
+    /// <summary>Ventana AppBar (ManagedShell) con el mismo contenido que MenuBarWindow.</summary>
+    internal sealed class PrimaryManagedBarWindow : AppBarWindow
+    {
+        private readonly MenuBarContent _content;
+        private readonly Action _onTheme;
+        private IntPtr _hwnd;
+
+        public string Device { get; }
+
+        public PrimaryManagedBarWindow(ShellManager shell, MonitorInfo monitor)
+            : base(shell.AppBarManager, shell.ExplorerHelper, shell.FullScreenHelper,
+                   AppBarScreen.FromPrimaryScreen(), AppBarEdge.Top, default(AppBarMode), MenuBarWindow.BarHeightDip)
+        {
+            Device = monitor.Device;
+            Title = "McBar";
+            WindowStyle = WindowStyle.None;
+            AllowsTransparency = true;
+            Background = Brushes.Transparent;
+            ShowInTaskbar = false;
+            ShowActivated = false;
+            ResizeMode = ResizeMode.NoResize;
+            FontSize = 13;
+            FontFamily = (FontFamily)FindResource("Mc.Font");
+
+            _content = new MenuBarContent(monitor);
+            _content.SetTwoRows(false);
+            Content = new Border
+            {
+                Background = (Brush)FindResource("Mc.MenuBarBg"),
+                Child = _content
+            };
+
+            SourceInitialized += (_, _) =>
+            {
+                _hwnd = new WindowInteropHelper(this).Handle;
+                WindowOps.MakeToolNoActivate(this);
+                ApplyBlur();
+            };
+            _onTheme = ApplyBlur;
+            ThemeManager.ThemeChanged += _onTheme;
+        }
+
+        public void Teardown()
+        {
+            ThemeManager.ThemeChanged -= _onTheme;
+            _content.Teardown();
+            Close();
+        }
+
+        private void ApplyBlur()
+        {
+            if (_hwnd == IntPtr.Zero) return;
+            // Mismo criterio que MenuBarWindow (1.9.56): con el tema Vidrio el tinte es oscuro.
+            var tint = ThemeManager.IsGlass ? Color.FromArgb(0x66, 0x1E, 0x1E, 0x26) : ThemeManager.GetColor("Mc.BlurTint");
+            WindowOps.EnableBlur(this, tint);
+        }
+    }
+}

@@ -1,3 +1,17 @@
+## 1.9.95 — 01/12/2026 (etapa 12 en prueba: AppBar de ManagedShell en el monitor principal)
+- **Nuevo ajuste `PrimaryManagedBar`, apagado por defecto.** Si se activa, la barra de menú del monitor principal se registra como AppBar de ManagedShell (la librería que probamos en el prototipo ShellProto, que sí reserva el borde superior en Windows 11). Los demás monitores siguen igual.
+- Con el flag activo, el monitor principal sale del reparto manual del área de trabajo (`WorkArea`): lo reserva ManagedShell.
+- Sin cambios visuales: mismos colores, textos y posición. Sin pantalla nueva en Preferencias.
+- Limitación: con el flag activo, la barra del principal no se oculta en pantalla completa (la lógica de `SetFullscreen` no se trasladó todavía).
+- Pendiente: monitores secundarios con ManagedShell (próxima etapa), y quitar el código manual cuando el principal esté probado.
+- Paquete `ManagedShell` 0.0.374 en el proyecto.
+- Versión 1.9.95.
+## 1.9.94 — 30/11/2026 (páginas en la píldora de la isla)
+- **Notch quitado.** Sus páginas pasan a la píldora de la isla: la rueda del mouse sobre la píldora alterna entre **Ahora** (la hora de siempre) y **Oración** (p. ej. "Dhuhr 13:30"). Con música sonando, la píldora sigue mostrando la música. El clic no cambia.
+- Textos nuevos (delegados): "Sin ubicación" (sin ciudad del clima), "Sin datos" (la consulta de horarios falló), "Fin del día" (ya pasaron todos los horarios).
+- Los horarios se piden a Aladhan una vez por día. Si fallan, se reintenta cada 5 minutos.
+- `Panels/NotchWindow.cs` quedó vacío a propósito (ver TrayUia.cs).
+- Versión 1.9.94.
 ## 1.9.93 — 30/11/2026 (corta el bucle de íconos del escritorio)
 - Los íconos del escritorio ya no se bajan cada ~10 s. El log mostraba "2 bajados 26 px" sin parar: el Explorador los volvía a subir y McBar los bajaba de nuevo. Ahora se acomodan solo después de un cambio del área de trabajo.
 - Limitación que sigue: mientras el área de trabajo no reserve la barra de arriba, los íconos pueden quedar debajo de ella. Eso se resuelve con la etapa 12 (ManagedShell).

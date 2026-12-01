@@ -129,6 +129,8 @@ namespace McBar.MenuBar
         private readonly DispatcherTimer _expandTimer, _collapseTimer, _activityTimer, _clockTimer, _progressTimer;
         private readonly Action<Activity> _onActivity;
         private readonly Action _onMedia;
+        private readonly Action _onPrayerLoaded; // 1.9.94: se asigna en el constructor
+        private NotchPage _pillPage = NotchPage.Now; // 1.9.94: página de la píldora (rueda del mouse)
         private State _state = State.Compact;
         private ActivityKind? _activityKind;
         private IntPtr _hwnd;
@@ -289,6 +291,16 @@ namespace McBar.MenuBar
 
             _onActivity = ShowActivity;
             _onMedia = OnMediaChanged;
+            _onPrayerLoaded = () => UpdateCompact();
+            PrayerLine.Loaded += _onPrayerLoaded;
+            _compact.MouseWheel += (_, e) =>
+            {
+                // 1.9.94: con música sonando la píldora muestra la música; la rueda no cambia nada
+                if (ActivityHub.Media?.Current != null) return;
+                _pillPage = NotchPages.Next(_pillPage);
+                UpdateCompact();
+                e.Handled = true;
+            };
             ActivityHub.Raised += _onActivity;
             ActivityHub.MediaChanged += _onMedia;
             _onNotifications = () => Dispatcher.BeginInvoke(new Action(UpdateCompact));
@@ -509,6 +521,7 @@ namespace McBar.MenuBar
             try { _backdrop.Close(); } catch { }
             ActivityHub.Raised -= _onActivity;
             ActivityHub.MediaChanged -= _onMedia;
+            PrayerLine.Loaded -= _onPrayerLoaded; // 1.9.94
             if (_onNotifications != null) NotificationCenter.Changed -= _onNotifications;
             if (_onLive != null) LiveStatus.Changed -= _onLive;
             _expandTimer.Stop(); _collapseTimer.Stop(); _activityTimer.Stop(); _clockTimer.Stop(); _progressTimer.Stop();
@@ -986,7 +999,11 @@ namespace McBar.MenuBar
         private void UpdateCompact()
         {
             var now = DateTime.Now;
-            _compactTime.Text = SettingsStore.Current.IslandShowDate
+            if (_pillPage == NotchPage.Prayer && ActivityHub.Media?.Current == null)
+            {
+                _compactTime.Text = PrayerLine.Text(now); // 1.9.94
+            }
+            else _compactTime.Text = SettingsStore.Current.IslandShowDate
                 ? $"{now.ToString("ddd", Es).TrimEnd('.')} {now.Day}  {now.ToString("HH:mm", Es)}"
                 : now.ToString("HH:mm", Es);
             var b = SystemInfo.Battery();

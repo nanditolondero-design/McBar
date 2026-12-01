@@ -629,3 +629,24 @@ Tema:
 - [ ] Build de GitHub Actions: compila y pasan las pruebas.
 - [ ] En el log, "Íconos del escritorio: … bajados" aparece solo al arrancar o tras un cambio de área, no cada 10 s.
 - [ ] Sigue pendiente: los íconos pueden quedar debajo de la barra de arriba (etapa 12).
+
+### Versión 1.9.95 (etapa 12, en prueba)
+Por defecto la versión se comporta igual que la 1.9.94. Para probar el camino nuevo hay que activar `PrimaryManagedBar` en los ajustes (el archivo de ajustes de McBar; no hay pantalla para esto todavía).
+- [ ] Build de GitHub Actions: compila y pasan las pruebas, incluido `PrimaryManagedBarTests` (ajuste apagado por defecto).
+- [ ] Con el flag apagado: la barra y el Dock se ven y se comportan como en 1.9.94.
+- [ ] Con el flag encendido: la barra del monitor principal aparece arriba y reserva el borde (las ventanas maximizadas arrancan debajo de ella).
+- [ ] Con el flag encendido: los íconos del escritorio no quedan debajo de la barra.
+- [ ] Con el flag encendido: un monitor secundario sigue mostrando su barra como antes (camino de 1.9.94).
+- [ ] Con el flag encendido: ocultar la barra desde el menú la saca y la vuelve a mostrar, y se devuelve el lugar.
+- [ ] Con el flag encendido: al salir de McBar, Windows vuelve a usar todo el borde superior.
+- [ ] Con el flag encendido: un video a pantalla completa tapa la barra (limitación conocida: no se oculta sola).
+- [ ] Mandar el log si algo no cuadra (sobre todo `log.txt` y el build).
+
+### Versión 1.9.94
+- [ ] Build de GitHub Actions: compila y pasan las pruebas (`Pildora_AlternaAhoraYOracion`).
+- [ ] No está el ítem "Notch" en el menú del botón de McBar.
+- [ ] Con la rueda del mouse sobre la píldora (sin música): la hora cambia a "Dhuhr 13:30" o al próximo horario, y vuelve a la hora.
+- [ ] Con música sonando: la rueda no cambia nada; la píldora muestra la música.
+- [ ] Clic en la píldora: sigue abriendo la isla como antes.
+- [ ] Sin ciudad del clima: la página Oración dice "Sin ubicación".
+- [ ] El ancho de la píldora con el texto de oración: anotar si se corta.

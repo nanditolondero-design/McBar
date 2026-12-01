@@ -1,3 +1,23 @@
+## 1.9.95 (01/12/2026): etapa 12 en prueba (AppBar del monitor principal)
+**Qué cambia.** La prueba del prototipo `ShellProto` (AppBar de ManagedShell) funcionó: la barra reserva el borde superior y los íconos y las ventanas la respetan. Esta versión la integra en McBar solo para el monitor principal, detrás del ajuste `AppSettings.PrimaryManagedBar` (apagado por defecto).
+- `src/McBar/MenuBar/PrimaryManagedBar.cs`: clase `PrimaryManagedBarWindow : AppBarWindow` con el mismo contenido que `MenuBarWindow` (`MenuBarContent`, blur y foco igual) y el estado estático `PrimaryManagedBar` (`Start`, `Stop`, `Owns`).
+- `App.xaml.cs`: `BuildMonitors` crea la barra de ManagedShell para el principal cuando el flag está activo (no entra en `MenuBars`). `UpdateWorkAreas` salta ese monitor. Al reconstruir, `PrimaryManagedBar.Stop()` devuelve el lugar a Windows.
+- `McBar.csproj`: paquete `ManagedShell` 0.0.374 (el mismo del prototipo). Versión 1.9.95.
+**Decisiones de diseño.**
+- El modo de la barra (`AppBarMode`) va como `default(AppBarMode)`, porque no se confirmaron los nombres de sus valores en la 0.0.374. El prototipo compiló con eso.
+- La clase nueva no se usa en monitores secundarios: `AppBarScreen` solo se confirmó con `FromPrimaryScreen()`. Para los demás monitores queda `MenuBarWindow`.
+- La barra de la isla (`TopBarMode = "island"`) no cambia: sigue con `IslandWindow`.
+**Pendiente.**
+- Probar en Windows 11 con el flag activo (ver `docs/PRUEBAS.md`, 1.9.95).
+- Monitores secundarios: crear la AppBar con su `AppBarScreen` (hay que confirmar cómo se obtiene).
+- Quitar el reparto manual del principal (`WorkArea`, `MaximizedFit.EnsureTopReserved`, `DesktopIcons.FitBelowTopBar`) si la prueba sale bien.
+- Pantalla completa: la barra de ManagedShell no se oculta sola con un video a pantalla completa.
+
+## 1.9.94 (30/11/2026)
+**Páginas en la píldora (etapa 9, rehecha).** La versión 1.9.90 tenía un notch aparte, que se quitó. Ahora `IslandWindow` tiene `_pillPage` (`NotchPage`). `_compact.MouseWheel` alterna con `NotchPages.Next` si no hay música. `UpdateCompact` muestra `PrayerLine.Text(now)` en la página Oración. `Core/PrayerLine.cs` guarda los horarios del día y los reemplaza al cambiar de día. Se suscribe a `Loaded` para refrescar la píldora. Se desuscribe en `Teardown`.
+Limitación: el ancho de la píldora no se calcula con el texto de oración. Si "Dhuhr 13:30" es más ancho que la hora, puede cortarse. Hay que verlo en pantalla.
+Versión: 1.9.94 / 1.9.94.0.
+
 ## 1.9.93 (30/11/2026)
 **Bucle de íconos del escritorio.** `App.xaml.cs`, tick del vigilante: se quitó `DesktopIcons.FitBelowTopBar()` que corría cada 14 ticks (~10 s). El log de 1.9.92 mostraba el mismo ajuste repetido (2 íconos, 26 px) cada 10 s, porque el Explorador los devolvía a su lugar. Quedan las llamadas tras `WorkArea.Refresh` (arranque) y tras `MaximizedFit` (cambio del área).
 Pendiente: el área de trabajo no reserva la barra (log: "arriba=0, debe ser 28"). Sin reserva real no hay forma de que los íconos queden fijos bajo la barra. Es la etapa 12.

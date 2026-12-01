@@ -370,7 +370,7 @@ namespace McBar
             var monitors = Monitors.All();
             if (monitors.Count == 0) return;
             string key = string.Join(";", monitors.Select(m => m.Device + "@" + m.Bounds + "x" + m.Scale)) +
-                         $"|{s.ShowMenuBar}|{s.MenuBarOnAllMonitors}|{s.DockOnAllMonitors}|{s.TopBarMode}|{s.FastWindows}|{Scale}";
+                         $"|{s.ShowMenuBar}|{s.MenuBarOnAllMonitors}|{s.DockOnAllMonitors}|{s.TopBarMode}|{s.FastWindows}|{s.PrimaryManagedBar}|{Scale}";
             if (key == _lastLayoutKey && Docks.Count > 0) { UpdateWorkAreas(); return; }
             _lastLayoutKey = key;
 
@@ -378,6 +378,7 @@ namespace McBar
             Droplets.Clear();
             foreach (var d in Docks) { try { d.Teardown(); d.Close(); } catch { } }
             foreach (var mb in MenuBars) { try { mb.Teardown(); mb.Close(); } catch { } }
+            PrimaryManagedBar.Stop(); // 1.9.95: la AppBar de ManagedShell (si estaba activa) se rehace abajo
             foreach (var isl in Islands) { try { isl.Teardown(); isl.Close(); } catch { } }
             Docks.Clear();
             MenuBars.Clear();
@@ -396,6 +397,11 @@ namespace McBar
                         var isl = new IslandWindow(m);
                         Islands.Add(isl);
                         isl.SetVisible(s.ShowMenuBar);
+                    }
+                    else if (primary && s.PrimaryManagedBar)
+                    {
+                        // 1.9.95 (prueba): el principal lo reserva ManagedShell; no entra en MenuBars
+                        PrimaryManagedBar.Start(m, s.ShowMenuBar);
                     }
                     else
                     {
@@ -422,6 +428,7 @@ namespace McBar
             var before = new Dictionary<string, PxRect>();
             foreach (var m in Monitors.All())
             {
+                if (PrimaryManagedBar.Owns(m.Device)) continue; // 1.9.95: ese monitor lo reserva ManagedShell, no el WorkArea manual
                 before[m.Device] = m.Work;
                 var mb = MenuBars.FirstOrDefault(x => x.Monitor.Device == m.Device);
                 var isl = Islands.FirstOrDefault(x => x.Monitor.Device == m.Device);

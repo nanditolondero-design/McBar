@@ -11,8 +11,8 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>McBar</AssemblyName>
     <RootNamespace>McBar</RootNamespace>
-    <Version>1.9.93</Version>
-    <FileVersion>1.9.93.0</FileVersion>
+    <Version>1.9.95</Version>
+    <FileVersion>1.9.95.0</FileVersion>
     <Authors>Londero</Authors>
     <Company>Londero</Company>
     <Product>McBar</Product>
@@ -38,6 +38,8 @@
 
   <ItemGroup>
     <PackageReference Include="System.Management" Version="8.0.0" />
+    <!-- 1.9.95 (etapa 12, en prueba): AppBar de ManagedShell para la barra del monitor principal (flag Settings.PrimaryManagedBar). -->
+    <PackageReference Include="ManagedShell" Version="0.0.374" />
   </ItemGroup>
 
   <ItemGroup>

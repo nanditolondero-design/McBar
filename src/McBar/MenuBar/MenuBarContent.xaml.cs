@@ -617,7 +617,6 @@ namespace McBar.MenuBar
             cm.Items.Add(new Separator());
             cm.Items.Add(Mi("Bandeja", () => Panels.ShelfWindow.Toggle())); // 1.9.82
             cm.Items.Add(Mi("Letras", () => Panels.LyricsWindow.Toggle())); // 1.9.84
-            cm.Items.Add(Mi("Notch", () => Panels.NotchWindow.Toggle())); // 1.9.90
             cm.Items.Add(Native.TrayMenu.BuildRegistryMenu()); // 1.9.81: apps de la bandeja
             var startWith = new MenuItem { Header = "Iniciar con Windows", IsCheckable = true, IsChecked = Core.SettingsStore.Current.StartWithWindows };
             startWith.Click += (_, _) =>

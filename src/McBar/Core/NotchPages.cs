@@ -1,17 +1,13 @@
 // McBar — Creado por Andrés Londero
-// 1.9.90: páginas del notch (etapa 9). Pura: el orden y la rotación se prueban sin ventanas.
+// 1.9.94: páginas de la píldora de la isla. La rueda del mouse sobre la píldora alterna entre Ahora y Oración.
+// Antes era un notch aparte (1.9.90); se quitó porque la idea era que las funciones vivieran en la píldora.
 namespace McBar.Core
 {
-    public enum NotchPage { Now, Music, Prayer }
+    public enum NotchPage { Now, Prayer }
 
     public static class NotchPages
     {
-        /// <summary>Página siguiente en el orden Ahora → Música → Oración → Ahora.</summary>
-        public static NotchPage Next(NotchPage page) => page switch
-        {
-            NotchPage.Now => NotchPage.Music,
-            NotchPage.Music => NotchPage.Prayer,
-            _ => NotchPage.Now
-        };
+        /// <summary>Página siguiente: Ahora ↔ Oración.</summary>
+        public static NotchPage Next(NotchPage page) => page == NotchPage.Now ? NotchPage.Prayer : NotchPage.Now;
     }
 }

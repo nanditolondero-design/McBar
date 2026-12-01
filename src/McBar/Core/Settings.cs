@@ -86,6 +86,9 @@ namespace McBar.Core
         public bool ShowBatteryPercent { get; set; } = true;
         public bool ShowDateInClock { get; set; } = true;
         public bool MenuBarOnAllMonitors { get; set; } = true;
+        /// <summary>1.9.95 (etapa 12, en prueba): la barra del monitor principal se registra como AppBar de ManagedShell.
+        /// Apagado por defecto. Sin pantalla de Preferencias todavía: se activa editando el ajuste.</summary>
+        public bool PrimaryManagedBar { get; set; } = false;
         /// <summary>"menubar" (barra de menú clásica) o "island" (isla dinámica). La "gota" de la 0.4.2 se quitó en la 0.4.3 (pasa a isla).</summary>
         public string TopBarMode { get; set; } = "menubar";
         /// <summary>Reservar arriba el alto de la isla para que las ventanas maximizadas no queden debajo.</summary>

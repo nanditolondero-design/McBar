@@ -9,10 +9,9 @@ namespace McBar.Tests
     public class NotchTrashTests
     {
         [Fact]
-        public void Notch_RotaEnElOrdenAhoraMusicaOracion()
+        public void Pildora_AlternaAhoraYOracion()
         {
-            Assert.Equal(NotchPage.Music, NotchPages.Next(NotchPage.Now));
-            Assert.Equal(NotchPage.Prayer, NotchPages.Next(NotchPage.Music));
+            Assert.Equal(NotchPage.Prayer, NotchPages.Next(NotchPage.Now));
             Assert.Equal(NotchPage.Now, NotchPages.Next(NotchPage.Prayer));
         }
 
