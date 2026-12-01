@@ -38,6 +38,7 @@ namespace McBar.MenuBar
             {
                 check.Stop();
                 Log.Write($"ManagedShell: área de trabajo arriba={SystemParameters.WorkArea.Top} (esperado 28 con la barra visible)");
+                RefitMaximized();
             };
             check.Start();
         }
@@ -63,10 +64,25 @@ namespace McBar.MenuBar
             {
                 _release?.Stop();
                 _release = null;
-                try { WorkArea.Reset(); WorkArea.Refresh(); Log.Write("ManagedShell: área de trabajo devuelta a la pantalla completa."); }
+                try { WorkArea.Reset(); WorkArea.Refresh(); RefitMaximized(); Log.Write("ManagedShell: área de trabajo devuelta a la pantalla completa."); }
                 catch (Exception ex) { Log.Write("ManagedShell: devolver área: " + ex.Message); }
             };
             _release.Start();
+        }
+
+        /// <summary>1.9.96: las ventanas ya maximizadas no se reacomodan solas al cambiar el área de trabajo.
+        /// Se vuelven a maximizar para que ocupen el área nueva (con la barra, debajo de ella; sin barra, toda la pantalla).</summary>
+        private static void RefitMaximized()
+        {
+            try
+            {
+                Win32.EnumWindows((h, _) =>
+                {
+                    if (Win32.IsWindowVisible(h) && Win32.IsZoomed(h)) Win32.ShowWindow(h, Win32.SW_MAXIMIZE);
+                    return true;
+                }, IntPtr.Zero);
+            }
+            catch (Exception ex) { Log.Write("ManagedShell: reacomodar maximizadas: " + ex.Message); }
         }
 
         private static void CancelRelease()

@@ -1,4 +1,8 @@
-## 1.9.97 — 01/12/2026 (etapa 12 en prueba y arreglos del Dock)
+## 1.9.98 — 01/12/2026 (ventanas maximizadas con la barra de ManagedShell)
+- Versión 1.9.98. Mismo contenido que 1.9.97, más el arreglo de abajo.
+- Ventanas maximizadas: al crear o quitar la barra de ManagedShell se vuelven a maximizar, para que ocupen el área nueva (debajo de la barra, o toda la pantalla).
+
+## 1.9.97 — 01/12/2026
 - Versión 1.9.97. Se subió el número porque 1.9.96 ya se había entregado con otro contenido; con el mismo número el instalador no aparece.
 - Incluye todo lo de 1.9.96 (ver abajo).
 
