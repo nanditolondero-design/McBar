@@ -10,10 +10,10 @@ namespace McBar.Tests
     public class PrimaryManagedBarTests
     {
         [Fact]
-        public void Ajuste_PrimaryManagedBar_EstaApagadoPorDefecto()
+        public void Ajuste_PrimaryManagedBar_EstaEncendidoEnLaPruebaDe1_9_96()
         {
-            // Hasta que se pruebe en Windows, el camino nuevo no se activa solo.
-            Assert.False(new AppSettings().PrimaryManagedBar);
+            // 1.9.96: encendido para la prueba. Volver a false antes de publicar (ver CHANGELOG).
+            Assert.True(new AppSettings().PrimaryManagedBar);
         }
 
         [Fact]

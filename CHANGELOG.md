@@ -1,3 +1,8 @@
+## 1.9.96 — 01/12/2026 (misma etapa 12 que 1.9.95, con registro nuevo)
+- Versión 1.9.96. **Prueba:** `PrimaryManagedBar` viene encendido por defecto en esta versión. Antes de publicar hay que volver a `false` y cambiar la prueba `Ajuste_PrimaryManagedBar_EstaEncendidoEnLaPruebaDe1_9_96`.
+- El número nuevo hace que el instalador se muestre al actualizar: con 1.9.95 McBar relanzaba la copia instalada y no se veía la versión nueva.
+- Incluye la línea de registro de la barra ManagedShell y la corrección de compilación de AppBarEdge (ver 1.9.95).
+
 ## 1.9.95 — 01/12/2026 (etapa 12 en prueba: AppBar de ManagedShell en el monitor principal)
 - **Nuevo ajuste `PrimaryManagedBar`, apagado por defecto.** Si se activa, la barra de menú del monitor principal se registra como AppBar de ManagedShell (la librería que probamos en el prototipo ShellProto, que sí reserva el borde superior en Windows 11). Los demás monitores siguen igual.
 - Con el flag activo, el monitor principal sale del reparto manual del área de trabajo (`WorkArea`): lo reserva ManagedShell.
