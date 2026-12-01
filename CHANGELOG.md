@@ -1,4 +1,11 @@
-## 1.9.96 — 01/12/2026 (misma etapa 12 que 1.9.95, con registro nuevo)
+## 1.9.97 — 01/12/2026 (etapa 12 en prueba y arreglos del Dock)
+- Versión 1.9.97. Se subió el número porque 1.9.96 ya se había entregado con otro contenido; con el mismo número el instalador no aparece.
+- Incluye todo lo de 1.9.96 (ver abajo).
+
+## 1.9.96 — 01/12/2026
+- Foco 1.9.96: al activar una ventana desde el Dock se verifica que quedó al frente; si no, se reintenta con SwitchToThisWindow. Evita que el siguiente toque minimice la app equivocada.
+- Dock 1.9.96: tocar el ícono de una app que ya está al frente la minimiza (como macOS). Solo minimiza la ventana del frente. Está encendido por defecto; se puede apagar en Preferencias → Dock.
+- Corrección 1.9.96: al pasar de barra a isla, las ventanas no volvían a ocupar toda la pantalla. Ahora, al quitar la barra de ManagedShell, el área de trabajo se restablece 2 s después.
 - Efecto genio quitado por completo (motor, cálculos y pruebas). Minimizar, restaurar y arrastrar a la papelera usan la animación normal de Windows.
 - Diagnóstico 1.9.96: 3 s después de crear la barra de ManagedShell, el log registra el alto del área de trabajo (debe ser 28).
 - Corrección 1.9.96: al cambiar a isla, la barra de ManagedShell seguía visible. Ahora se oculta y se cierra en pasos separados, y se registra en el log si algo falla.

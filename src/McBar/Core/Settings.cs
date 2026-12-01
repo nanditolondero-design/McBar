@@ -40,7 +40,7 @@ namespace McBar.Core
         /// <summary>1.9.12: tamaño del Dock según la pantalla (null = ajustes viejos: automático si no se había cambiado).</summary>
         public bool? DockSizeAuto { get; set; } = true;
         public bool DockAutoHide { get; set; } = false;
-        public bool ClickMinimizes { get; set; } = false;
+        public bool ClickMinimizes { get; set; } = true; // 1.9.96: como macOS. Se puede apagar en Preferencias → Dock
         public bool ShowIndicators { get; set; } = true;
         public bool BounceOnLaunch { get; set; } = true;
         public List<PinnedApp> Pinned { get; set; } = new List<PinnedApp>();

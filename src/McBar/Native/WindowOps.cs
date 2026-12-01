@@ -198,6 +198,17 @@ namespace McBar.Native
             // 1.9.96: sin efecto genio. Si estaba minimizada, se restaura y después se trae al frente.
             if (Win32.IsIconic(hwnd)) Win32.ShowWindow(hwnd, Win32.SW_RESTORE);
             BringToFront(hwnd);
+            // 1.9.96: Windows a veces no deja traer la ventana al frente. Si el foco no llegó, se reintenta
+            // con SwitchToThisWindow; así el próximo toque al ícono no toma la ventana vieja como "la del frente".
+            var check = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
+            check.Tick += (_, _) =>
+            {
+                check.Stop();
+                if (!Win32.IsWindow(hwnd) || Win32.GetForegroundWindow() == hwnd) return;
+                Win32.SwitchToThisWindow(hwnd, true);
+                Win32.SetForegroundWindow(hwnd);
+            };
+            check.Start();
         }
 
         private static void BringToFront(IntPtr hwnd)

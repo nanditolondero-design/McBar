@@ -1261,7 +1261,8 @@ namespace McBar.Dock
                         bool isFront = item.Windows.Any(w => w.Hwnd == fg);
                         if (isFront && S.ClickMinimizes)
                         {
-                            foreach (var w in item.Windows) WindowOps.Minimize(w.Hwnd);
+                            // 1.9.96: como macOS, minimiza solo la ventana que está al frente
+                            WindowOps.Minimize(fg);
                         }
                         else
                         {

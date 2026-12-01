@@ -27,6 +27,7 @@ namespace McBar.MenuBar
         public static void Start(MonitorInfo monitor, bool visible)
         {
             Stop();
+            CancelRelease(); // si se recrea la barra, no restablecer el área de trabajo: la reserva nueva la necesita
             Log.Write($"ManagedShell: barra AppBar en el principal ({monitor.Device}), visible={visible}");
             _shell ??= new ShellManager();
             _bar = new PrimaryManagedBarWindow(_shell, monitor);
@@ -44,8 +45,34 @@ namespace McBar.MenuBar
         /// <summary>Quita la barra y devuelve el lugar a Windows.</summary>
         public static void Stop()
         {
+            bool hadBar = _bar != null;
             try { _bar?.Teardown(); } catch (Exception ex) { Log.Write("PrimaryManagedBar.Stop: " + ex.Message); }
             _bar = null;
+            if (hadBar) ReleaseLater();
+        }
+
+        // 1.9.96: al quitar la barra, Windows puede tardar en soltar el lugar. Se restablece el área de trabajo
+        // un poco después para que las ventanas vuelvan a ocupar toda la pantalla. Start lo cancela si se crea otra barra.
+        private static System.Windows.Threading.DispatcherTimer? _release;
+
+        private static void ReleaseLater()
+        {
+            _release?.Stop();
+            _release = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+            _release.Tick += (_, _) =>
+            {
+                _release?.Stop();
+                _release = null;
+                try { WorkArea.Reset(); WorkArea.Refresh(); Log.Write("ManagedShell: área de trabajo devuelta a la pantalla completa."); }
+                catch (Exception ex) { Log.Write("ManagedShell: devolver área: " + ex.Message); }
+            };
+            _release.Start();
+        }
+
+        private static void CancelRelease()
+        {
+            _release?.Stop();
+            _release = null;
         }
     }
 
