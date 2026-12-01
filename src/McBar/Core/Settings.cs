@@ -358,7 +358,7 @@ namespace McBar.Core
             return Current;
         }
 
-        public const int CurrentLook = 2;
+        public const int CurrentLook = 3; // 3 (1.9.96): enciende PrimaryManagedBar una vez para la prueba
 
         /// <summary>
         /// Cambios de una sola vez al actualizar (pura, se prueba).
@@ -377,6 +377,7 @@ namespace McBar.Core
             // 1.3.1: la franja reservada para la isla dejaba un hueco de lado a lado arriba (las ventanas
             // maximizadas no llegaban arriba). Ahora la píldora flota sobre las ventanas, como en el iPhone.
             if (s.LookVersion < 2) s.IslandReserveSpace = false;
+            if (s.LookVersion < 3) s.PrimaryManagedBar = true; // 1.9.96 (prueba): se enciende una vez. Quitar antes de publicar
             s.LookVersion = CurrentLook;
             if (save) { try { File.WriteAllText(FilePath, JsonSerializer.Serialize(s, Options)); } catch { } }
             return s;
