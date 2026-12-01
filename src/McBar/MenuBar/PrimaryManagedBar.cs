@@ -51,7 +51,7 @@ namespace McBar.MenuBar
 
         public PrimaryManagedBarWindow(ShellManager shell, MonitorInfo monitor)
             : base(shell.AppBarManager, shell.ExplorerHelper, shell.FullScreenHelper,
-                   AppBarScreen.FromPrimaryScreen(), AppBarEdge.Top, default(AppBarMode), MenuBarWindow.BarHeightDip)
+                   AppBarScreen.FromPrimaryScreen(), ManagedShell.AppBar.AppBarEdge.Top, default(AppBarMode), MenuBarWindow.BarHeightDip)
         {
             Device = monitor.Device;
             Title = "McBar";
