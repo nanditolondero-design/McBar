@@ -57,7 +57,7 @@ namespace McBar.Native
             var trash = _trash();
             if (trash == null || !Win32.GetCursorPos(out var p)) return;
             if (!Hit(trash.Value, p.x, p.y, HitMarginPx)) return;
-            GenieEffect.Minimize(win, null, trash.Value);
+            Win32.ShowWindow(win, Win32.SW_MINIMIZE); // 1.9.96: sin efecto genio
         }
 
         /// <summary>Pura: ¿la ventana se movió al menos "min" píxeles (suma de desplazamientos en X e Y)? Se prueba.</summary>

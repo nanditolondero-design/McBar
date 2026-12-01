@@ -195,8 +195,8 @@ namespace McBar.Native
         public static void Activate(IntPtr hwnd)
         {
             if (hwnd == IntPtr.Zero) return;
-            // 1.9.85: si estaba minimizada, se restaura con el efecto genio y recién después se trae al frente.
-            if (Win32.IsIconic(hwnd)) { GenieEffect.Restore(hwnd, () => BringToFront(hwnd)); return; }
+            // 1.9.96: sin efecto genio. Si estaba minimizada, se restaura y después se trae al frente.
+            if (Win32.IsIconic(hwnd)) Win32.ShowWindow(hwnd, Win32.SW_RESTORE);
             BringToFront(hwnd);
         }
 
@@ -217,7 +217,7 @@ namespace McBar.Native
             }
         }
 
-        public static void Minimize(IntPtr hwnd) { if (hwnd != IntPtr.Zero) GenieEffect.Minimize(hwnd); } // 1.9.85: con efecto genio
+        public static void Minimize(IntPtr hwnd) { if (hwnd != IntPtr.Zero) Win32.ShowWindow(hwnd, Win32.SW_MINIMIZE); } // 1.9.96: sin efecto genio
         public static void ToggleZoom(IntPtr hwnd) { if (hwnd != IntPtr.Zero) Win32.ShowWindow(hwnd, Win32.IsZoomed(hwnd) ? Win32.SW_RESTORE : Win32.SW_MAXIMIZE); }
         public static void Close(IntPtr hwnd) { if (hwnd != IntPtr.Zero) Win32.PostMessage(hwnd, Win32.WM_CLOSE, IntPtr.Zero, IntPtr.Zero); }
 

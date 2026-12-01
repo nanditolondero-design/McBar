@@ -31,6 +31,14 @@ namespace McBar.MenuBar
             _shell ??= new ShellManager();
             _bar = new PrimaryManagedBarWindow(_shell, monitor);
             if (visible) _bar.Show();
+            // 1.9.96: diagnóstico. Si la reserva funciona, el área de trabajo arranca en 28 px (alto de la barra).
+            var check = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+            check.Tick += (_, _) =>
+            {
+                check.Stop();
+                Log.Write($"ManagedShell: área de trabajo arriba={SystemParameters.WorkArea.Top} (esperado 28 con la barra visible)");
+            };
+            check.Start();
         }
 
         /// <summary>Quita la barra y devuelve el lugar a Windows.</summary>
@@ -85,9 +93,12 @@ namespace McBar.MenuBar
 
         public void Teardown()
         {
-            ThemeManager.ThemeChanged -= _onTheme;
-            _content.Teardown();
-            Close();
+            // 1.9.96: cada paso por separado. Si uno falla, los demás igual se ejecutan y queda registrado.
+            try { ThemeManager.ThemeChanged -= _onTheme; } catch (Exception ex) { Log.Write("ManagedShell: tema: " + ex.Message); }
+            try { _content.Teardown(); } catch (Exception ex) { Log.Write("ManagedShell: contenido: " + ex.Message); }
+            try { Hide(); } catch (Exception ex) { Log.Write("ManagedShell: ocultar: " + ex.Message); }
+            try { Close(); } catch (Exception ex) { Log.Write("ManagedShell: cerrar: " + ex.Message); }
+            Log.Write($"ManagedShell: barra quitada (visible después de cerrar={IsVisible}).");
         }
 
         private void ApplyBlur()

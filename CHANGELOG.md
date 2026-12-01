@@ -1,4 +1,7 @@
 ## 1.9.96 — 01/12/2026 (misma etapa 12 que 1.9.95, con registro nuevo)
+- Efecto genio quitado por completo (motor, cálculos y pruebas). Minimizar, restaurar y arrastrar a la papelera usan la animación normal de Windows.
+- Diagnóstico 1.9.96: 3 s después de crear la barra de ManagedShell, el log registra el alto del área de trabajo (debe ser 28).
+- Corrección 1.9.96: al cambiar a isla, la barra de ManagedShell seguía visible. Ahora se oculta y se cierra en pasos separados, y se registra en el log si algo falla.
 - Versión 1.9.96. **Prueba:** una migración (LookVersion 3) enciende `PrimaryManagedBar` una vez en los ajustes guardados.  `PrimaryManagedBar` viene encendido por defecto en esta versión. Antes de publicar hay que volver a `false` y cambiar la prueba `Ajuste_PrimaryManagedBar_EstaEncendidoEnLaPruebaDe1_9_96`.
 - El número nuevo hace que el instalador se muestre al actualizar: con 1.9.95 McBar relanzaba la copia instalada y no se veía la versión nueva.
 - Incluye la línea de registro de la barra ManagedShell y la corrección de compilación de AppBarEdge (ver 1.9.95).
