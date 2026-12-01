@@ -6,6 +6,7 @@
 - Pendiente: monitores secundarios con ManagedShell (próxima etapa), y quitar el código manual cuando el principal esté probado.
 - Paquete `ManagedShell` 0.0.374 en el proyecto.
 - Corrección de compilación (log de build de la primera subida): `AppBarEdge.Top` chocaba con la propiedad heredada `AppBarEdge` de `AppBarWindow`. Ahora se escribe con su namespace completo.
+- Registro nuevo: la barra de ManagedShell escribe una línea en el log al crearse. Sirve para saber si el ajuste `PrimaryManagedBar` está activo en una prueba.
 - Versión 1.9.95.
 ## 1.9.94 — 30/11/2026 (páginas en la píldora de la isla)
 - **Notch quitado.** Sus páginas pasan a la píldora de la isla: la rueda del mouse sobre la píldora alterna entre **Ahora** (la hora de siempre) y **Oración** (p. ej. "Dhuhr 13:30"). Con música sonando, la píldora sigue mostrando la música. El clic no cambia.

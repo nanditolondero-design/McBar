@@ -27,6 +27,7 @@ namespace McBar.MenuBar
         public static void Start(MonitorInfo monitor, bool visible)
         {
             Stop();
+            Log.Write($"ManagedShell: barra AppBar en el principal ({monitor.Device}), visible={visible}");
             _shell ??= new ShellManager();
             _bar = new PrimaryManagedBarWindow(_shell, monitor);
             if (visible) _bar.Show();
