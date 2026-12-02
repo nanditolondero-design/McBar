@@ -110,7 +110,6 @@ namespace McBar.Dock
         private bool IsTaskbar => S.DockStyle == "taskbar";
         /// <summary>1.9.103: Solo Dock. La barra ocupa todo el ancho y el estado va en su extremo derecho.</summary>
         private bool IsDockOnly => S.IsDockOnly;
-        private McBar.MenuBar.MenuBarContent? _status;
         private bool NoBackground => S.DockStyle == "icons";
         private double BottomMargin => S.IsDroplet ? 0 : (S.DockStyle == "floating" || IsTaskbar ? 12 : 4); // 1.9.77: el estilo Gota va pegado al borde
         private double Radius => S.DockStyle == "floating" ? 22 : S.DockStyle == "full" ? 14 : IsTaskbar ? 14 : 18;
@@ -136,13 +135,7 @@ namespace McBar.Dock
             _monitor = monitor;
             _fast = S.FastWindows;
             if (_fast) AllowsTransparency = false;
-            if (IsDockOnly)
-            {
-                // 1.9.103: Solo Dock: el estado (bandeja, reloj, batería, red, volumen y McBar) va dentro del Dock
-                _status = new McBar.MenuBar.MenuBarContent(monitor);
-                _status.SetStatusOnly();
-                Stage.Children.Add(_status);
-            }
+            if (IsDockOnly) App.TrayChanged += OnTrayChanged; // 1.9.106: íconos de la bandeja como ítems del Dock
 
             _backdrop = new DockBackdrop();
             _backdrop.Show();
@@ -272,7 +265,7 @@ namespace McBar.Dock
 
         public void Teardown()
         {
-            try { _status?.Teardown(); } catch { } // 1.9.103
+            if (IsDockOnly) App.TrayChanged -= OnTrayChanged; // 1.9.106
             SettingsStore.Changed -= OnSettingsChanged;
             SettingsStore.PinsChanged -= OnPinsChanged;
             GameMode.Changed -= OnGameMode;
@@ -328,6 +321,7 @@ namespace McBar.Dock
                 var item = CreatePinned(p, true);
                 if (item != null) AddItem(item, _items.Count);
             }
+            if (IsDockOnly) AddStatusItems(); // 1.9.106: Solo Dock
             foreach (var it in _items) it.CurrentSize = BaseOf(it);
             ReloadIcons();
             CheckWindowWidth();
@@ -339,6 +333,83 @@ namespace McBar.Dock
             _barWidthCur = -1;
             BuildItems();
             SyncWindows();
+        }
+
+        // ---------- 1.9.106: Solo Dock: el estado como ítems del Dock ----------
+
+        /// <summary>Ítems de estado al final del Dock: McBar, bandeja de Windows, batería, Centro de control y reloj.</summary>
+        private void AddStatusItems()
+        {
+            AddItem(new DockItem(DockItemKind.StatusMcBar, true) { Name = "McBar" }, _items.Count);
+            SyncTrayItems();
+            if (SystemInfo.Battery().HasBattery) AddItem(new DockItem(DockItemKind.StatusBattery, true) { Name = "Batería" }, _items.Count);
+            AddItem(new DockItem(DockItemKind.StatusControlCenter, true) { Name = "Centro de control" }, _items.Count);
+            AddItem(new DockItem(DockItemKind.StatusClock, true) { Name = "Reloj y widgets" }, _items.Count);
+        }
+
+        /// <summary>Rehace los ítems de la bandeja de Windows (los mismos íconos que muestra la barra, sin los ocultos).</summary>
+        private void SyncTrayItems()
+        {
+            foreach (var old in _items.Where(i => i.Kind == DockItemKind.StatusTray).ToList()) RemoveNow(old);
+            var host = TrayHost.Current;
+            if (host == null) return;
+            var hidden = new HashSet<string>(S.TrayHiddenIds);
+            int at = _items.FindIndex(i => i.Kind == DockItemKind.StatusBattery || i.Kind == DockItemKind.StatusControlCenter || i.Kind == DockItemKind.StatusClock);
+            if (at < 0) at = _items.Count;
+            foreach (var ic in host.Icons.Where(i => !i.Hidden && i.Icon != null && !i.IsWindowsSystem && !hidden.Contains(i.StableId)).ToList())
+            {
+                var item = new DockItem(DockItemKind.StatusTray, true)
+                {
+                    Name = string.IsNullOrWhiteSpace(ic.Tooltip) ? "Bandeja" : ic.Tooltip,
+                    Tray = ic
+                };
+                AddItem(item, at++);
+                item.CurrentSize = BaseOf(item);
+                LoadIcon(item);
+            }
+            CheckWindowWidth();
+        }
+
+        private void OnTrayChanged()
+        {
+            if (!IsDockOnly) return;
+            Dispatcher.BeginInvoke(new Action(SyncTrayItems));
+        }
+
+        /// <summary>Ícono de los ítems de estado: el glifo de Segoe MDL2 dibujado a la medida del ítem.</summary>
+        private ImageSource GlyphIcon(string glyph, int px)
+        {
+            var dv = new DrawingVisual();
+            using (var dc = dv.RenderOpen())
+            {
+                var font = TryFindResource("Mc.Icons") as FontFamily ?? new FontFamily("Segoe MDL2 Assets");
+                var brush = TryFindResource("Mc.Text") as Brush ?? Brushes.White;
+                var ft = new FormattedText(glyph, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+                    new Typeface(font, FontStyles.Normal, FontWeights.Normal, FontStretches.Normal), px * 0.6, brush, 1.0);
+                dc.DrawText(ft, new Point((px - ft.Width) / 2, (px - ft.Height) / 2));
+            }
+            var rtb = new RenderTargetBitmap(px, px, 96, 96, PixelFormats.Pbgra32);
+            rtb.Render(dv);
+            rtb.Freeze();
+            return rtb;
+        }
+
+        /// <summary>Clic en un ícono de la bandeja: se manda a la app dueña, con el lugar del ítem como ancla del menú.</summary>
+        private void ClickTray(DockItem item, TrayHost.Click click)
+        {
+            if (item.Tray == null) return;
+            TrayHost.Current?.Send(item.Tray, click, ItemScreenRect(item));
+        }
+
+        /// <summary>Rectángulo en píxeles de pantalla que ocupa un ítem del Dock.</summary>
+        private PxRect ItemScreenRect(DockItem item)
+        {
+            double sc = _monitor.Scale;
+            int l = (int)Math.Round((_winLeftPx / sc + item.LayoutLeft) * sc);
+            int r = (int)Math.Round((_winLeftPx / sc + item.LayoutLeft + item.LayoutSize) * sc);
+            int t = _winTopPx + (int)Math.Round(BarTop * sc);
+            int b = _winTopPx + (int)Math.Round((BarTop + BarHeight) * sc);
+            return new PxRect(l, t, r, b);
         }
 
         private static DockItem? CreatePinned(PinnedApp p, bool isStack)
@@ -497,6 +568,21 @@ namespace McBar.Dock
             {
                 case DockItemKind.AppFolder: // 1.8.3
                     LoadFolderIcon(it, px);
+                    break;
+                case DockItemKind.StatusMcBar: // 1.9.106
+                    it.View.SetIcon(GlyphIcon("", px));
+                    break;
+                case DockItemKind.StatusClock:
+                    it.View.SetIcon(GlyphIcon("", px));
+                    break;
+                case DockItemKind.StatusControlCenter:
+                    it.View.SetIcon(GlyphIcon("", px));
+                    break;
+                case DockItemKind.StatusBattery:
+                    it.View.SetIcon(GlyphIcon("", px));
+                    break;
+                case DockItemKind.StatusTray:
+                    if (it.Tray?.Icon != null) it.View.SetIcon(it.Tray.Icon);
                     break;
                 case DockItemKind.Power: // 1.9.1
                     it.View.SetIcon(PowerIcon(px));
@@ -841,16 +927,6 @@ namespace McBar.Dock
             Canvas.SetLeft(Bar, barLeft);
             Canvas.SetTop(Bar, BarTop);
             _lastBarLeft = barLeft; _lastBarW = barW;
-            if (_status != null)
-            {
-                // 1.9.103: Solo Dock: el estado va pegado al extremo derecho de la barra, a la misma altura
-                _status.Measure(new System.Windows.Size(double.PositiveInfinity, BarHeight));
-                double sw = _status.DesiredSize.Width;
-                _status.Width = sw;
-                _status.Height = BarHeight;
-                Canvas.SetLeft(_status, barLeft + barW - sw - 10);
-                Canvas.SetTop(_status, BarTop);
-            }
             if (Math.Abs(Bar.Width - barW) > 0.01 || double.IsNaN(Bar.Width)) Bar.Width = Math.Max(0, barW);
             if (Math.Abs(Bar.Height - BarHeight) > 0.01 || double.IsNaN(Bar.Height)) Bar.Height = BarHeight;
             if (BarShadow1.Visibility == Visibility.Visible)
@@ -1271,6 +1347,19 @@ namespace McBar.Dock
                     break;
                 case DockItemKind.File:
                     if (item.Target != null) Launcher.Launch(item.Target);
+                    break;
+                case DockItemKind.StatusMcBar: // 1.9.106
+                    App.OpenSettings();
+                    break;
+                case DockItemKind.StatusClock:
+                    App.ToggleWidgets(_monitor);
+                    break;
+                case DockItemKind.StatusControlCenter:
+                case DockItemKind.StatusBattery:
+                    App.ToggleControlCenter(_monitor);
+                    break;
+                case DockItemKind.StatusTray:
+                    ClickTray(item, TrayHost.Click.LeftUp);
                     break;
                 case DockItemKind.Trash:
                     Launcher.Open("shell:RecycleBinFolder");
@@ -1859,6 +1948,14 @@ namespace McBar.Dock
                     cm.Items.Add(new Separator());
                     cm.Items.Add(Mi("Quitar del Dock", () => RemoveFromDock(item, false)));
                     break;
+                case DockItemKind.StatusTray: // 1.9.106: clic derecho en la bandeja = menú de la app dueña
+                    ClickTray(item, TrayHost.Click.RightUp);
+                    return;
+                case DockItemKind.StatusMcBar:
+                case DockItemKind.StatusClock:
+                case DockItemKind.StatusControlCenter:
+                case DockItemKind.StatusBattery:
+                    return;
                 case DockItemKind.Power: // 1.9.1
                     ShowPowerMenu(item, true);
                     return;

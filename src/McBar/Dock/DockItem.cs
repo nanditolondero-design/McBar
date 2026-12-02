@@ -12,7 +12,7 @@ using McBar.Core;
 
 namespace McBar.Dock
 {
-    internal enum DockItemKind { App, Launchpad, Separator, Downloads, Trash, Folder, File, AppFolder /* 1.8.3: carpeta de apps */, Power /* 1.9.1: apagar/reiniciar */ }
+    internal enum DockItemKind { App, Launchpad, Separator, Downloads, Trash, Folder, File, AppFolder /* 1.8.3: carpeta de apps */, Power /* 1.9.1: apagar/reiniciar */, StatusMcBar /* 1.9.106: ítems de estado en Solo Dock */, StatusTray, StatusBattery, StatusControlCenter, StatusClock }
 
     internal sealed class DockItem
     {
@@ -27,6 +27,10 @@ namespace McBar.Dock
         public string? GroupKey { get; set; }
         public List<TrackedWindow> Windows { get; set; } = new List<TrackedWindow>();
         public string? IconSource { get; set; }
+        /// <summary>1.9.106: ícono de la bandeja de Windows (solo para StatusTray).</summary>
+        public McBar.Core.TrayIcon? Tray { get; set; }
+        /// <summary>1.9.106: ítems de estado de Solo Dock: no se quitan ni se guardan en los ajustes.</summary>
+        public bool IsStatus => Kind >= DockItemKind.StatusMcBar;
 
         public bool IsRunning => Windows.Count > 0;
         public bool Removing { get; set; }
@@ -52,7 +56,7 @@ namespace McBar.Dock
             View = new DockItemView(this);
         }
 
-        public bool Removable => Kind != DockItemKind.Separator && (IsPinned || IsStack);
+        public bool Removable => Kind != DockItemKind.Separator && (IsPinned || IsStack) && !IsStatus;
     }
 
     internal sealed class DockItemView : Grid

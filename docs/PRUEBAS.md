@@ -630,6 +630,22 @@ Tema:
 - [ ] En el log, "Íconos del escritorio: … bajados" aparece solo al arrancar o tras un cambio de área, no cada 10 s.
 - [ ] Sigue pendiente: los íconos pueden quedar debajo de la barra de arriba (etapa 12).
 
+### Versión 1.9.106 (Solo Dock: el estado son íconos del Dock)
+- [ ] Build de GitHub Actions: compila y pasan las pruebas.
+- [ ] Con "Solo Dock": al final del Dock aparecen el ícono de McBar, los de la bandeja, la batería (si hay), el Centro de control y el reloj.
+- [ ] Esos íconos se amplían al pasar el mouse y rebotan al tocarlos, como las apps.
+- [ ] El botón de McBar abre Preferencias; el reloj abre widgets; la batería y el Centro de control abren el Centro de control.
+- [ ] Los íconos de la bandeja se ven y responden a clic izquierdo y derecho (el menú sale del ícono, no del borde de la pantalla).
+- [ ] Al abrir o cerrar una app con ícono de bandeja, el ícono aparece o desaparece sin reiniciar McBar.
+- [ ] Los glifos del reloj, de McBar y del Centro de control se ven bien (anotar si no se reconocen).
+- [ ] Mandar `log.txt` si algo falla.
+
+### Versión 1.9.105 (Solo Dock: menús hacia arriba y sin volumen ni Wi-Fi)
+- [ ] Build de GitHub Actions: compila y pasan las pruebas.
+- [ ] Con "Solo Dock": no hay botones de volumen ni Wi-Fi en la barra inferior.
+- [ ] Con "Solo Dock": el menú de la bandeja, el de la batería y el del botón de McBar se abren hacia arriba, sin salir de la pantalla. Anotar si el borde del menú queda pegado o separado de la barra (ajustar el desplazamiento si hace falta).
+- [ ] Con las otras opciones (barra de menú e isla): nada cambia.
+
 ### Versión 1.9.104 (corte del bucle con el Explorador)
 Sin cambios visuales. Prueba con la barra de menú (modo predeterminado).
 - [ ] Build de GitHub Actions: compila y pasan las pruebas.

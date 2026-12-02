@@ -1,3 +1,15 @@
+## 1.9.106 — 02/12/2026 (Solo Dock: el estado son íconos del Dock)
+- Versión 1.9.106. En Solo Dock, el estado ya no va en una franja aparte: son íconos del Dock, al final, con la misma ampliación al pasar el mouse, rebote y animación que las apps: botón de McBar (abre Preferencias), íconos de la bandeja de Windows, batería (abre el Centro de control), Centro de control y reloj (abre widgets).
+- Los íconos de la bandeja de Windows se actualizan cuando cambia la bandeja. Clic izquierdo y clic derecho se mandan a la app dueña, y el menú se ancla al ícono del Dock.
+- Volumen y Wi-Fi no están en Solo Dock: se manejan desde el Centro de control.
+- Limitaciones de esta versión: el ícono del reloj y el del botón de McBar son glifos de Segoe MDL2 (hay que revisar que se vean bien); el botón de McBar abre Preferencias, no el menú completo. Los ítems de estado no se pueden quitar ni reordenar.
+- Barra de menú e isla no cambian.
+
+## 1.9.105 — 02/12/2026 (Solo Dock: menús hacia arriba y sin volumen ni Wi-Fi)
+- Versión 1.9.105. En Solo Dock, volumen y Wi-Fi no tienen botón en la barra: se manejan desde el Centro de control.
+- En Solo Dock, los menús de la bandeja, la batería y el botón de McBar se abren hacia arriba (la barra está abajo). Antes se abrían hacia abajo y Windows los empujaba fuera de la pantalla.
+- Pendiente: que los indicadores se comporten como íconos del Dock (ampliación al pasar el mouse, rebote y animación como las apps) y que los íconos de la bandeja de Windows también. Es un cambio del modelo de ítems del Dock; no está hecho en esta versión.
+
 ## 1.9.104 — 02/12/2026 (corte del bucle con el Explorador)
 - Versión 1.9.104. El log del 1.9.102 mostró que McBar se pisaba sola: el vigilante corregía el borde superior con aviso al escritorio, el Explorador volvía a cambiar el área de trabajo, y la corrección se repetía cada pocos segundos. Ventanas maximizadas quedaban detrás de la barra y después se bajaban.
 - La corrección del vigilante ahora va sin aviso (como el resto de sus correcciones).

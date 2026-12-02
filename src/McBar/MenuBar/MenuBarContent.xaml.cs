@@ -202,6 +202,9 @@ namespace McBar.MenuBar
                 RightGroup.Children.Insert(0, LogoButton);
             }
             LeftGroup.Visibility = Visibility.Collapsed;
+            // 1.9.105: volumen y Wi-Fi ya están en el Centro de control: en Solo Dock no tienen botón propio
+            WifiButton.Visibility = Visibility.Collapsed;
+            VolumeButton.Visibility = Visibility.Collapsed;
             LayoutGrid.RowDefinitions.Clear();
             LayoutGrid.ColumnDefinitions.Clear();
             LayoutGrid.RowDefinitions.Add(new RowDefinition());
@@ -387,9 +390,10 @@ namespace McBar.MenuBar
             var popup = new Popup
             {
                 PlacementTarget = TrayButton,
-                Placement = PlacementMode.Bottom,
+                // 1.9.105: en Solo Dock la barra está abajo: el menú se abre hacia arriba
+                Placement = _statusOnly ? PlacementMode.Top : PlacementMode.Bottom,
                 HorizontalOffset = -10,
-                VerticalOffset = -8,
+                VerticalOffset = _statusOnly ? 8 : -8,
                 AllowsTransparency = true,
                 StaysOpen = false,
                 PopupAnimation = PopupAnimation.Fade,
@@ -481,7 +485,7 @@ namespace McBar.MenuBar
         {
             var v = CoreAudio.GetVolume();
             bool mute = CoreAudio.GetMute();
-            VolumeButton.Visibility = v == null ? Visibility.Collapsed : Visibility.Visible;
+            VolumeButton.Visibility = _statusOnly || v == null ? Visibility.Collapsed : Visibility.Visible; // 1.9.105
             // 1.9.43: el umbral era 0,01 y 1 % (0,01f) quedaba apenas por debajo: seguía con el ícono de silencio.
             VolumeGlyph.Text = mute || (v ?? 0) <= 0.001f ? "" : "";
             VolumeButton.ToolTip = v == null ? null : $"Volumen: {Math.Round(v.Value * 100)} %";
@@ -596,9 +600,9 @@ namespace McBar.MenuBar
         private void OpenMenu(Button owner, ContextMenu cm)
         {
             cm.PlacementTarget = owner;
-            cm.Placement = PlacementMode.Bottom;
+            cm.Placement = _statusOnly ? PlacementMode.Top : PlacementMode.Bottom; // 1.9.105: Solo Dock abre hacia arriba
             cm.HorizontalOffset = -18; // 1.6.0: margen nuevo del menú
-            cm.VerticalOffset = -13;
+            cm.VerticalOffset = _statusOnly ? 13 : -13;
             owner.Tag = "open";
             PopupGuard.Attach(cm);
             cm.Closed += (_, _) => owner.Tag = null;
