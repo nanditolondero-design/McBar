@@ -1,3 +1,15 @@
+## 1.9.102 (02/12/2026): el principal vuelve a la reserva manual
+**Qué cambia.** La prueba de ManagedShell en el monitor principal (1.9.95 a 1.9.101) no mantenía el borde: el área de trabajo quedaba en 0 a los 3 segundos y el Explorador la deshacía. El prototipo sí reservaba, pero no reproducía la pelea con la barra de Windows. La 1.9.102 vuelve al modelo manual: `WorkArea` reserva el borde y `ForceReserve` lo reafirma en cada `WM_SETTINGCHANGE`.
+
+**Cambios.**
+- `Settings.cs`: `PrimaryManagedBar` apagado por defecto. `CurrentLook` = 4; la migración apaga el ajuste en los archivos guardados de la prueba.
+- Tests: default apagado y migración nueva en `PrimaryManagedBarTests`.
+- Versión 1.9.102 (csproj y manifest). CHANGELOG y `docs/PRUEBAS.md` actualizados.
+
+**Qué no se cambió.** El camino de ManagedShell (`PrimaryManagedBar.cs`) queda en el código como opción experimental, sin uso por defecto.
+
+**Pendiente.** Confirmar en Windows real con el log (ver `docs/PRUEBAS.md`, 1.9.102). Si los íconos o las maximizadas no se acomodan, el siguiente paso es revisar `DesktopIcons.FitBelowTopBar` y `MaximizedFit` en el modelo manual.
+
 ## 1.9.95 (01/12/2026): etapa 12 en prueba (AppBar del monitor principal)
 **Qué cambia.** La prueba del prototipo `ShellProto` (AppBar de ManagedShell) funcionó: la barra reserva el borde superior y los íconos y las ventanas la respetan. Esta versión la integra en McBar solo para el monitor principal, detrás del ajuste `AppSettings.PrimaryManagedBar` (apagado por defecto).
 - `src/McBar/MenuBar/PrimaryManagedBar.cs`: clase `PrimaryManagedBarWindow : AppBarWindow` con el mismo contenido que `MenuBarWindow` (`MenuBarContent`, blur y foco igual) y el estado estático `PrimaryManagedBar` (`Start`, `Stop`, `Owns`).

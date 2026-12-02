@@ -1,3 +1,9 @@
+## 1.9.102 — 02/12/2026 (vuelta a la reserva manual del monitor principal)
+- Versión 1.9.102. La barra del monitor principal vuelve a la reserva manual de McBar (su AppBar propia + `WorkArea`, con el reacomodo de íconos y maximizadas de siempre). La prueba de ManagedShell (1.9.95 a 1.9.101) no reservaba el borde de forma estable: el área de trabajo quedaba en 0 a los 3 segundos y el Explorador la deshacía. El camino de ManagedShell queda como opción experimental apagada.
+- Ajustes: `PrimaryManagedBar` queda apagado por defecto y una migración (look 4) lo apaga también en los ajustes guardados durante la prueba de 1.9.96.
+- Pruebas: el test de 1.9.96 pasa a comprobar el ajuste apagado, y hay un test nuevo de la migración.
+- Sin cambios visuales.
+
 ## 1.9.101 — 02/12/2026 (guarda de la reserva de ManagedShell)
 - Versión 1.9.101. El área de trabajo ya no puede pisar el lugar de arriba del monitor principal mientras la barra de ManagedShell está visible: WorkArea deja de escribir ese rectángulo y lo registra en el log (con quién lo pidió). Al devolver la pantalla completa sí se escribe. Sin cambios visuales.
 

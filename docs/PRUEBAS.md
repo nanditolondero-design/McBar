@@ -630,6 +630,16 @@ Tema:
 - [ ] En el log, "Íconos del escritorio: … bajados" aparece solo al arrancar o tras un cambio de área, no cada 10 s.
 - [ ] Sigue pendiente: los íconos pueden quedar debajo de la barra de arriba (etapa 12).
 
+### Versión 1.9.102 (vuelta a la reserva manual del principal)
+La barra del monitor principal vuelve al camino de siempre. `PrimaryManagedBar` queda apagado (también en los ajustes guardados).
+- [ ] Build de GitHub Actions: compila y pasan las pruebas, incluidas `Ajuste_PrimaryManagedBar_EstaApagadoDesde1_9_102` y `Migracion_1_9_102_ApagaPrimaryManagedBarQueQuedoEncendidoEnLaPrueba`.
+- [ ] En el log no aparece "ManagedShell: barra AppBar en el principal".
+- [ ] La barra de arriba del principal reserva el borde: `área de trabajo arriba=28` al arrancar y tras 3 segundos.
+- [ ] Los íconos del escritorio no quedan debajo de la barra.
+- [ ] Las ventanas maximizadas arrancan debajo de la barra y, al pasar a isla, ocupan toda la pantalla.
+- [ ] Modo isla y de vuelta a barra: la reserva se libera y se vuelve a tomar sin dejar el borde en 0.
+- [ ] Mandar `log.txt` si el `arriba` vuelve a 0 o la barra de Windows reaparece.
+
 ### Versión 1.9.95 (etapa 12, en prueba)
 Por defecto la versión se comporta igual que la 1.9.94. Para probar el camino nuevo hay que activar `PrimaryManagedBar` en los ajustes (el archivo de ajustes de McBar; no hay pantalla para esto todavía).
 - [ ] Build de GitHub Actions: compila y pasan las pruebas, incluido `PrimaryManagedBarTests` (ajuste apagado por defecto).

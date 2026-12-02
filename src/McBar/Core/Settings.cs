@@ -86,9 +86,10 @@ namespace McBar.Core
         public bool ShowBatteryPercent { get; set; } = true;
         public bool ShowDateInClock { get; set; } = true;
         public bool MenuBarOnAllMonitors { get; set; } = true;
-        /// <summary>1.9.95 (etapa 12, en prueba): la barra del monitor principal se registra como AppBar de ManagedShell.
-        /// Encendido en 1.9.96 (prueba). Sin pantalla de Preferencias todavía.</summary>
-        public bool PrimaryManagedBar { get; set; } = true; // 1.9.96: encendido para la prueba; volver a false antes de publicar
+        /// <summary>1.9.95 (etapa 12, experimental): la barra del monitor principal se registra como AppBar de ManagedShell.
+        /// 1.9.102: APAGADA. El principal vuelve a la reserva manual (WorkArea + AppBar propia de McBar). Sin pantalla de
+        /// Preferencias; solo se puede encender a mano en settings.json para pruebas.</summary>
+        public bool PrimaryManagedBar { get; set; } = false;
         /// <summary>"menubar" (barra de menú clásica) o "island" (isla dinámica). La "gota" de la 0.4.2 se quitó en la 0.4.3 (pasa a isla).</summary>
         public string TopBarMode { get; set; } = "menubar";
         /// <summary>Reservar arriba el alto de la isla para que las ventanas maximizadas no queden debajo.</summary>
@@ -358,7 +359,7 @@ namespace McBar.Core
             return Current;
         }
 
-        public const int CurrentLook = 3; // 3 (1.9.96): enciende PrimaryManagedBar una vez para la prueba
+        public const int CurrentLook = 4; // 4 (1.9.102): apaga PrimaryManagedBar (vuelve la reserva manual del principal)
 
         /// <summary>
         /// Cambios de una sola vez al actualizar (pura, se prueba).
@@ -377,7 +378,9 @@ namespace McBar.Core
             // 1.3.1: la franja reservada para la isla dejaba un hueco de lado a lado arriba (las ventanas
             // maximizadas no llegaban arriba). Ahora la píldora flota sobre las ventanas, como en el iPhone.
             if (s.LookVersion < 2) s.IslandReserveSpace = false;
-            if (s.LookVersion < 3) s.PrimaryManagedBar = true; // 1.9.96 (prueba): se enciende una vez. Quitar antes de publicar
+            // 1.9.96 encendió PrimaryManagedBar para la prueba (look 3). 1.9.102 lo apaga otra vez, también en
+            // los ajustes ya guardados, para que el monitor principal vuelva a la reserva manual.
+            if (s.LookVersion < 4) s.PrimaryManagedBar = false;
             s.LookVersion = CurrentLook;
             if (save) { try { File.WriteAllText(FilePath, JsonSerializer.Serialize(s, Options)); } catch { } }
             return s;

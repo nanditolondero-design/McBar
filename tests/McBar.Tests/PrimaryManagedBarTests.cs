@@ -10,10 +10,20 @@ namespace McBar.Tests
     public class PrimaryManagedBarTests
     {
         [Fact]
-        public void Ajuste_PrimaryManagedBar_EstaEncendidoEnLaPruebaDe1_9_96()
+        public void Ajuste_PrimaryManagedBar_EstaApagadoDesde1_9_102()
         {
-            // 1.9.96: encendido para la prueba. Volver a false antes de publicar (ver CHANGELOG).
-            Assert.True(new AppSettings().PrimaryManagedBar);
+            // 1.9.102: la barra del principal vuelve a la reserva manual; la opción de ManagedShell queda apagada.
+            Assert.False(new AppSettings().PrimaryManagedBar);
+        }
+
+        [Fact]
+        public void Migracion_1_9_102_ApagaPrimaryManagedBarQueQuedoEncendidoEnLaPrueba()
+        {
+            // Un settings.json de 1.9.96 a 1.9.101 tiene LookVersion 3 y PrimaryManagedBar = true (de la prueba).
+            var s = new AppSettings { LookVersion = 3, PrimaryManagedBar = true };
+            var migrado = SettingsStore.Migrate(s, save: false);
+            Assert.False(migrado.PrimaryManagedBar);
+            Assert.Equal(SettingsStore.CurrentLook, migrado.LookVersion);
         }
 
         [Fact]
