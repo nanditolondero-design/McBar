@@ -86,7 +86,8 @@ namespace McBar.Panels
             var bar = new StackPanel();
             bar.Children.Add(Switch("Mostrar la barra superior", s.ShowMenuBar, v => s.ShowMenuBar = v));
             // 1.9.80: la opción "Gota" queda oculta (SettingsStore.GotaDisponible); el código se conserva
-            var tipos = new List<(string, string)> { ("menubar", "Barra de menú"), ("island", "Isla dinámica") };
+            // 1.9.103: "Solo Dock" pone el estado dentro del Dock (sin barra ni isla arriba)
+            var tipos = new List<(string, string)> { ("menubar", "Barra de menú"), ("island", "Isla dinámica"), ("dock", "Solo Dock") };
             if (SettingsStore.GotaDisponible) tipos.Add(("drop", "Gota"));
             bar.Children.Add(Segment("Tipo", tipos.ToArray(),
                 s.TopBarMode, v => { s.TopBarMode = v; Changed(); }));

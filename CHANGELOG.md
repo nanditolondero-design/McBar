@@ -1,3 +1,16 @@
+## 1.9.104 — 02/12/2026 (corte del bucle con el Explorador)
+- Versión 1.9.104. El log del 1.9.102 mostró que McBar se pisaba sola: el vigilante corregía el borde superior con aviso al escritorio, el Explorador volvía a cambiar el área de trabajo, y la corrección se repetía cada pocos segundos. Ventanas maximizadas quedaban detrás de la barra y después se bajaban.
+- La corrección del vigilante ahora va sin aviso (como el resto de sus correcciones).
+- Mientras McBar avisa al escritorio (5 s), McBar ignora los avisos de área de trabajo que le llegan: son los suyos.
+- Sin cambios visuales. Solo cambia el comportamiento de la reserva.
+
+## 1.9.103 — 02/12/2026 (modo Solo Dock)
+- Versión 1.9.103. Nueva opción "Solo Dock" en Preferencias → Barra superior → Tipo. En ese modo no hay barra de menú ni isla: el Dock ocupa todo el ancho abajo y el estado (botón de McBar, bandeja, clima, batería, red, volumen, Centro de control y reloj) va en su extremo derecho.
+- El grupo de menús de la app activa no se muestra en Solo Dock (cada app muestra sus menús).
+- Barra de menú e isla no cambian. Solo Dock no es el predeterminado.
+- Limitación de esta versión: el estado queda pegado al extremo derecho del Dock, pero no tiene fondo propio. Si los íconos llegan a tapar el estado con muchas apps abiertas, hay que revisarlo a mano.
+- Pruebas: `SoloDockTests` (modo, valor por defecto e isla).
+
 ## 1.9.102 — 02/12/2026 (vuelta a la reserva manual del monitor principal)
 - Versión 1.9.102. La barra del monitor principal vuelve a la reserva manual de McBar (su AppBar propia + `WorkArea`, con el reacomodo de íconos y maximizadas de siempre). La prueba de ManagedShell (1.9.95 a 1.9.101) no reservaba el borde de forma estable: el área de trabajo quedaba en 0 a los 3 segundos y el Explorador la deshacía. El camino de ManagedShell queda como opción experimental apagada.
 - Ajustes: `PrimaryManagedBar` queda apagado por defecto y una migración (look 4) lo apaga también en los ajustes guardados durante la prueba de 1.9.96.

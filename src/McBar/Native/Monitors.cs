@@ -94,6 +94,11 @@ namespace McBar.Native
         public static PxRect Compute(PxRect bounds, int topPx, int bottomPx) =>
             new PxRect(bounds.Left, bounds.Top + Math.Max(0, topPx), bounds.Right, bounds.Bottom - Math.Max(0, bottomPx));
 
+        private static DateTime _silentUntil = DateTime.MinValue;
+
+        /// <summary>1.9.104: true mientras McBar acaba de avisar al escritorio (los avisos que llegan son suyos).</summary>
+        public static bool IsAnnouncing => DateTime.UtcNow < _silentUntil;
+
         /// <returns>1.9.8: true si cambió el área de trabajo de ese monitor.</returns>
         public static bool Set(MonitorInfo m, int topPx, int bottomPx)
         {
@@ -172,6 +177,9 @@ namespace McBar.Native
         /// </summary>
         public static void AnnounceToDesktop()
         {
+            // 1.9.104: mientras McBar avisa (y un poco después) el aviso de área de trabajo es el suyo: el gancho no reacciona,
+            // si no se arma un bucle (aviso -> el Explorador cambia el área -> aviso de vuelta -> McBar la corrige otra vez).
+            _silentUntil = DateTime.UtcNow.AddSeconds(5);
             System.Threading.Tasks.Task.Run(async () =>
             {
                 for (int i = 0; i < 2; i++)
@@ -248,7 +256,9 @@ namespace McBar.Native
                 if (topLost) ReassertBar?.Invoke(m.Device);
                 // 1.9.92: solo si se perdió el lugar de la barra se avisa y se reacomodan las maximizadas. Una corrección
                 // de un borde lateral o inferior ya no repinta todas las ventanas (eso era el pantallazo al acomodarse).
-                Apply(want, notify: topLost);
+                // 1.9.104: la corrección va SIN aviso (igual que el resto del vigilante). Con aviso, el Explorador volvía a
+                // cambiar el área de trabajo y el vigilante la corregía de nuevo, cada pocos segundos (log del 1.9.102).
+                Apply(want, notify: false);
                 if (topLost) McBar.Core.MaximizedFit.Schedule(new Dictionary<string, PxRect> { [m.Device] = w });
             }
         }

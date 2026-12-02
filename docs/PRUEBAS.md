@@ -630,6 +630,25 @@ Tema:
 - [ ] En el log, "Íconos del escritorio: … bajados" aparece solo al arrancar o tras un cambio de área, no cada 10 s.
 - [ ] Sigue pendiente: los íconos pueden quedar debajo de la barra de arriba (etapa 12).
 
+### Versión 1.9.104 (corte del bucle con el Explorador)
+Sin cambios visuales. Prueba con la barra de menú (modo predeterminado).
+- [ ] Build de GitHub Actions: compila y pasan las pruebas.
+- [ ] Al arrancar: la barra reserva el borde (`arriba=28`) y no aparecen avisos de "no reserva el lugar" en bucle.
+- [ ] Ventanas maximizadas: no se ven detrás de la barra ni se bajan a los saltos (anotar si pasa).
+- [ ] Log: los avisos "El área de trabajo no reserva..." aparecen como mucho unas pocas veces, no varias por segundo.
+- [ ] Mandar `log.txt` si el problema sigue.
+
+### Versión 1.9.103 (modo Solo Dock)
+Nueva opción en Preferencias → Barra superior → Tipo: "Solo Dock". Por defecto no está activa.
+- [ ] Build de GitHub Actions: compila y pasan las pruebas, incluidas las de `SoloDockTests`.
+- [ ] Con "Barra de menú" o "Isla dinámica": nada cambia respecto de 1.9.102.
+- [ ] Con "Solo Dock": no aparece la barra de menú ni la isla arriba; las ventanas maximizadas ocupan toda la pantalla.
+- [ ] Con "Solo Dock": el Dock ocupa todo el ancho abajo y el estado está en el extremo derecho, a la misma altura del Dock.
+- [ ] Con "Solo Dock": el botón de McBar (logo) abre el menú del sistema con Preferencias.
+- [ ] Con "Solo Dock": la bandeja, la batería, la red, el volumen y el reloj responden a clic como en la barra.
+- [ ] Con "Solo Dock" y muchas apps abiertas: los íconos no tapan el estado (anotar si pasa).
+- [ ] Mandar `log.txt` si algo no cuadra.
+
 ### Versión 1.9.102 (vuelta a la reserva manual del principal)
 La barra del monitor principal vuelve al camino de siempre. `PrimaryManagedBar` queda apagado (también en los ajustes guardados).
 - [ ] Build de GitHub Actions: compila y pasan las pruebas, incluidas `Ajuste_PrimaryManagedBar_EstaApagadoDesde1_9_102` y `Migracion_1_9_102_ApagaPrimaryManagedBarQueQuedoEncendidoEnLaPrueba`.

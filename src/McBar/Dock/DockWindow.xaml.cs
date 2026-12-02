@@ -108,6 +108,9 @@ namespace McBar.Dock
         // Estilos: "classic", "floating", "full", y desde 0.4.3 "taskbar" (barra ancha flotante, parecida a la
         // de Windows 11, sin lupa) e "icons" (sin fondo: solo íconos con sus indicadores).
         private bool IsTaskbar => S.DockStyle == "taskbar";
+        /// <summary>1.9.103: Solo Dock. La barra ocupa todo el ancho y el estado va en su extremo derecho.</summary>
+        private bool IsDockOnly => S.IsDockOnly;
+        private McBar.MenuBar.MenuBarContent? _status;
         private bool NoBackground => S.DockStyle == "icons";
         private double BottomMargin => S.IsDroplet ? 0 : (S.DockStyle == "floating" || IsTaskbar ? 12 : 4); // 1.9.77: el estilo Gota va pegado al borde
         private double Radius => S.DockStyle == "floating" ? 22 : S.DockStyle == "full" ? 14 : IsTaskbar ? 14 : 18;
@@ -133,6 +136,13 @@ namespace McBar.Dock
             _monitor = monitor;
             _fast = S.FastWindows;
             if (_fast) AllowsTransparency = false;
+            if (IsDockOnly)
+            {
+                // 1.9.103: Solo Dock: el estado (bandeja, reloj, batería, red, volumen y McBar) va dentro del Dock
+                _status = new McBar.MenuBar.MenuBarContent(monitor);
+                _status.SetStatusOnly();
+                Stage.Children.Add(_status);
+            }
 
             _backdrop = new DockBackdrop();
             _backdrop.Show();
@@ -179,7 +189,7 @@ namespace McBar.Dock
 
         private int ComputeWidthPx()
         {
-            if (S.DockStyle == "full" || IsTaskbar) return _monitor.Bounds.Width;
+            if (S.DockStyle == "full" || IsTaskbar || IsDockOnly) return _monitor.Bounds.Width;
             var baseSizes = _items.Select(BaseOf).ToArray();
             double need = Magnifier.TotalWidth(baseSizes, Gap) + BarPadX * 2 + (MaxSize - BaseSize) * 3 + 280;
             return (int)Math.Min(_monitor.Bounds.Width, Math.Ceiling(need * _monitor.Scale));
@@ -262,6 +272,7 @@ namespace McBar.Dock
 
         public void Teardown()
         {
+            try { _status?.Teardown(); } catch { } // 1.9.103
             SettingsStore.Changed -= OnSettingsChanged;
             SettingsStore.PinsChanged -= OnPinsChanged;
             GameMode.Changed -= OnGameMode;
@@ -803,7 +814,7 @@ namespace McBar.Dock
 
             // fondo de la barra
             double barLeft, barW;
-            if (S.DockStyle == "full")
+            if (S.DockStyle == "full" || IsDockOnly)
             {
                 barLeft = 8;
                 barW = ActualWidth - 16;
@@ -830,6 +841,16 @@ namespace McBar.Dock
             Canvas.SetLeft(Bar, barLeft);
             Canvas.SetTop(Bar, BarTop);
             _lastBarLeft = barLeft; _lastBarW = barW;
+            if (_status != null)
+            {
+                // 1.9.103: Solo Dock: el estado va pegado al extremo derecho de la barra, a la misma altura
+                _status.Measure(new System.Windows.Size(double.PositiveInfinity, BarHeight));
+                double sw = _status.DesiredSize.Width;
+                _status.Width = sw;
+                _status.Height = BarHeight;
+                Canvas.SetLeft(_status, barLeft + barW - sw - 10);
+                Canvas.SetTop(_status, BarTop);
+            }
             if (Math.Abs(Bar.Width - barW) > 0.01 || double.IsNaN(Bar.Width)) Bar.Width = Math.Max(0, barW);
             if (Math.Abs(Bar.Height - BarHeight) > 0.01 || double.IsNaN(Bar.Height)) Bar.Height = BarHeight;
             if (BarShadow1.Visibility == Visibility.Visible)

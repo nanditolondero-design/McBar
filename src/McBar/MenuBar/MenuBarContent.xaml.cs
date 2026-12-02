@@ -188,8 +188,35 @@ namespace McBar.MenuBar
         /// 0.4.4: en la isla, si no hay app activa la primera fila quedaba solo con el logo.
         /// Entonces el logo pasa a la derecha, después de todo lo demás, y queda todo en UN solo renglón.
         /// </summary>
+        /// <summary>
+        /// 1.9.103 (Solo Dock): solo el grupo de estado en un renglón, alineado a la derecha: el botón de McBar,
+        /// bandeja, clima, batería, red, volumen, Centro de control y reloj. Se oculta el grupo de menús de la app activa
+        /// (cada app muestra los suyos). Lo llama el Dock; la barra de menú nunca usa este modo.
+        /// </summary>
+        public void SetStatusOnly()
+        {
+            _statusOnly = true;
+            if (LogoButton.Parent == LeftGroup)
+            {
+                LeftGroup.Children.Remove(LogoButton);
+                RightGroup.Children.Insert(0, LogoButton);
+            }
+            LeftGroup.Visibility = Visibility.Collapsed;
+            LayoutGrid.RowDefinitions.Clear();
+            LayoutGrid.ColumnDefinitions.Clear();
+            LayoutGrid.RowDefinitions.Add(new RowDefinition());
+            LayoutGrid.ColumnDefinitions.Add(new ColumnDefinition());
+            Grid.SetRow(RightGroup, 0);
+            Grid.SetColumn(RightGroup, 0);
+            RightGroup.HorizontalAlignment = HorizontalAlignment.Right;
+            RightGroup.VerticalAlignment = VerticalAlignment.Center;
+        }
+
+        private bool _statusOnly;
+
         private void ApplyRows()
         {
+            if (_statusOnly) return; // 1.9.103: Solo Dock no usa el reparto de filas
             bool twoRows = _wantTwoRows && _hasApp;
             // 1.9.43: sin app activa, todo queda en UN solo renglón PERO el botón del menú de McBar sigue a la izquierda
             // (antes saltaba a la derecha del todo y cambiaba de lado según hubiera o no una app abierta).

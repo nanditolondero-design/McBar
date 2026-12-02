@@ -239,7 +239,8 @@ namespace McBar
             // Esperar un poco antes de revisar (el Explorador suele mandar varios avisos seguidos).
             _workAreaDebounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1500) };
             _workAreaDebounce.Tick += (_, _) => { _workAreaDebounce!.Stop(); WorkArea.Verify(); MaximizedFit.EnsureTopReserved(); };
-            Hook.WorkAreaChanged += () => { _workAreaDebounce.Stop(); _workAreaDebounce.Start(); };
+            // 1.9.104: los avisos que McBar manda al escritorio no se reaccionan (ver WorkArea.IsAnnouncing)
+            Hook.WorkAreaChanged += () => { if (WorkArea.IsAnnouncing) return; _workAreaDebounce.Stop(); _workAreaDebounce.Start(); };
             // 1.9.8: al arrancar el Explorador devuelve el monitor entero mientras esconde su barra; se vuelve a
             // poner el área avisando a todos (ventanas e íconos del escritorio) a los 3 y a los 10 segundos.
             foreach (var secs in new[] { 3, 10 })
@@ -397,6 +398,10 @@ namespace McBar
                         var isl = new IslandWindow(m);
                         Islands.Add(isl);
                         isl.SetVisible(s.ShowMenuBar);
+                    }
+                    else if (s.IsDockOnly)
+                    {
+                        // 1.9.103: Solo Dock: no hay barra de menú. El estado va dentro del Dock del monitor principal.
                     }
                     else if (primary && s.PrimaryManagedBar)
                     {

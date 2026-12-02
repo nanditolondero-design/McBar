@@ -11,8 +11,8 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>McBar</AssemblyName>
     <RootNamespace>McBar</RootNamespace>
-    <Version>1.9.102</Version>
-    <FileVersion>1.9.102.0</FileVersion>
+    <Version>1.9.104</Version>
+    <FileVersion>1.9.104.0</FileVersion>
     <Authors>Londero</Authors>
     <Company>Londero</Company>
     <Product>McBar</Product>
