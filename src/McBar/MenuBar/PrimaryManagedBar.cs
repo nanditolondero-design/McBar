@@ -78,7 +78,12 @@ namespace McBar.MenuBar
             {
                 Win32.EnumWindows((h, _) =>
                 {
-                    if (Win32.IsWindowVisible(h) && Win32.IsZoomed(h)) Win32.ShowWindow(h, Win32.SW_MAXIMIZE);
+                    // Restaurar y volver a maximizar: un SW_MAXIMIZE sobre una ventana ya maximizada puede no recalcular el área.
+                    if (Win32.IsWindowVisible(h) && Win32.IsZoomed(h))
+                    {
+                        Win32.ShowWindow(h, Win32.SW_RESTORE);
+                        Win32.ShowWindow(h, Win32.SW_MAXIMIZE);
+                    }
                     return true;
                 }, IntPtr.Zero);
             }
