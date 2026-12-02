@@ -1,4 +1,7 @@
-## 1.9.99 — 01/12/2026 (ventanas maximizadas que ocupan el lugar de la barra)
+## 1.9.100 — 02/12/2026 (vuelta atrás de la reacomodación al crear la barra)
+- Versión 1.9.100. Al crear la barra de ManagedShell ya no se re-maximizan las ventanas: en el log de 1.9.99 el área de trabajo quedó en 0 y no en 28. La reacomodación queda solo al devolver la pantalla completa.
+
+## 1.9.99 — 01/12/2026
 - Versión 1.9.99. Las ventanas maximizadas se restauran y se vuelven a maximizar al cambiar la barra, para recalcular el área (antes un SW_MAXIMIZE solo podía quedar sin efecto).
 
 ## 1.9.98 — 01/12/2026

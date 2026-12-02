@@ -38,7 +38,6 @@ namespace McBar.MenuBar
             {
                 check.Stop();
                 Log.Write($"ManagedShell: área de trabajo arriba={SystemParameters.WorkArea.Top} (esperado 28 con la barra visible)");
-                RefitMaximized();
             };
             check.Start();
         }
