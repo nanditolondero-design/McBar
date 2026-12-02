@@ -1,3 +1,6 @@
+## 1.9.101 — 02/12/2026 (guarda de la reserva de ManagedShell)
+- Versión 1.9.101. El área de trabajo ya no puede pisar el lugar de arriba del monitor principal mientras la barra de ManagedShell está visible: WorkArea deja de escribir ese rectángulo y lo registra en el log (con quién lo pidió). Al devolver la pantalla completa sí se escribe. Sin cambios visuales.
+
 ## 1.9.100 — 02/12/2026 (vuelta atrás de la reacomodación al crear la barra)
 - Versión 1.9.100. Al crear la barra de ManagedShell ya no se re-maximizan las ventanas: en el log de 1.9.99 el área de trabajo quedó en 0 y no en 28. La reacomodación queda solo al devolver la pantalla completa.
 

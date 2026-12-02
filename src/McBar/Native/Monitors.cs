@@ -4,8 +4,10 @@
 // barra de tareas y se reserva solo lo que ocupan la barra de menú y el Dock.
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using McBar.Core;
+using McBar.MenuBar;
 
 namespace McBar.Native
 {
@@ -149,8 +151,15 @@ namespace McBar.Native
         /// van SIN aviso (0.4.1): así ninguna ventana se sacude y el Explorador no se entera y no vuelve a
         /// cambiarla; las ventanas que se maximicen después ya usan el área correcta.
         /// </param>
-        private static void Apply(PxRect r, bool notify = true)
+        private static void Apply(PxRect r, bool notify = true, bool force = false, [CallerMemberName] string who = "")
         {
+            // 1.9.101: si la barra de ManagedShell reserva el lugar de arriba del principal, no se lo quitamos.
+            // force = true solo al devolver la pantalla completa (la barra ya no está).
+            if (!force && PrimaryManagedBar.WouldDropBarTop(r))
+            {
+                Log.Write($"Área de trabajo: {who} quiso dejar el principal sin el lugar de la barra ({r}); se mantiene la reserva de ManagedShell.");
+                return;
+            }
             var rc = new Win32.RECT { left = r.Left, top = r.Top, right = r.Right, bottom = r.Bottom };
             Win32.SystemParametersInfoRect(Win32.SPI_SETWORKAREA, 0, ref rc, notify ? Win32.SPIF_SENDCHANGE : 0);
             if (notify) AnnounceToDesktop();
@@ -247,7 +256,7 @@ namespace McBar.Native
         /// <summary>Al salir: devuelve todo el monitor (el Explorador recalcula lo suyo al volver su barra).</summary>
         public static void Reset()
         {
-            foreach (var m in Monitors.All()) Apply(m.Bounds);
+            foreach (var m in Monitors.All()) Apply(m.Bounds, force: true);
             Desired.Clear();
         }
     }

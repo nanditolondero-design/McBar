@@ -23,6 +23,23 @@ namespace McBar.MenuBar
         /// <summary>true si la barra de ManagedShell es la dueña del monitor indicado (ese monitor no usa WorkArea manual).</summary>
         public static bool Owns(string device) => _bar != null && _bar.Device == device;
 
+        /// <summary>
+        /// 1.9.101: true si la barra de ManagedShell está visible en el monitor principal y el área de trabajo pedida
+        /// le quitaría su lugar de arriba (la pondría a 0). En ese caso WorkArea no la escribe: la reserva es de ManagedShell.
+        /// </summary>
+        public static bool WouldDropBarTop(PxRect r)
+        {
+            var bar = _bar;
+            if (bar == null || !bar.IsVisible) return false;
+            foreach (var m in Monitors.All())
+            {
+                if (m.Device != bar.Device) continue;
+                int barPx = (int)Math.Round(MenuBarWindow.BarHeightDip * m.Scale);
+                return r.Left < m.Bounds.Right && r.Right > m.Bounds.Left && r.Top < m.Bounds.Top + barPx;
+            }
+            return false;
+        }
+
         /// <summary>Crea la barra en el monitor principal. Si visible es false, queda creada pero oculta.</summary>
         public static void Start(MonitorInfo monitor, bool visible)
         {
